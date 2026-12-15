@@ -1,4 +1,4 @@
-# Lava-Duell 🌋
+# Lavaburg 🌋
 
 Ein Tower-Defense-Duell von Luis.
 

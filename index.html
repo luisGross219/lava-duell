@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Lava-Duell – Tower Defense</title>
-<meta name="claude:search" content="Lava-Duell ist ein buntes Tower-Defense-Spiel auf einer Lava-Karte mit zwei Burgen. Man baut Türme, schickt Truppen zum Gegner und sammelt Power-ups. Spielbar solo gegen den Computer oder zu zweit an einem Gerät, mit Spielmünzen zum Freischalten neuer Türme und Truppen.">
+<title>Lavaburg</title>
+<meta name="claude:search" content="Lavaburg ist ein buntes Tower-Defense-Spiel auf einer Lava-Karte mit zwei Burgen. Man baut Türme, schickt Truppen zum Gegner und sammelt Power-ups. Spielbar solo gegen den Computer oder zu zweit an einem Gerät, mit Spielmünzen zum Freischalten neuer Türme und Truppen.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
 <style>
 :root{--p1:#4ad8ff;--p2:#d27bff}
@@ -67,6 +67,15 @@ canvas{width:1600px;height:1000px;flex:none;border-radius:22px;border:5px solid 
 .back{font:inherit;color:#2a1500;font-size:28px;padding:8px 28px;border-radius:18px;border:3px solid #1a0705;border-bottom-width:7px;background:linear-gradient(#e8d8c0,#a89880)}
 .hd .back{font-size:20px;padding:3px 16px;margin-left:20px;vertical-align:middle}
 #menu p.hint{font-size:25px;opacity:.85}
+.acct{font-size:30px;background:#0007;border:3px solid #ffd23a88;border-radius:30px;padding:6px 10px 6px 26px;display:flex;align-items:center;gap:16px}
+.acct .back{font-size:22px;padding:3px 16px}
+.lform{display:flex;flex-direction:column;gap:18px;align-items:center}
+.lform label{font-size:30px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.lform input{font:inherit;font-size:46px;width:620px;padding:10px 22px;border-radius:20px;border:4px solid #1a0705;background:#fff3e0;color:#2a1000}
+.lform input:focus{outline:5px solid #ffd23a}
+.known{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;max-width:1300px}
+.known button{font:inherit;font-size:28px;padding:6px 24px;border-radius:30px;border:3px solid #1a0705;background:#6a2e18;color:#fff}
+.lerr{min-height:40px;font-size:30px;color:#ffb0a0}
 .code{font-size:110px;letter-spacing:22px;color:#fff;background:#0008;border:5px solid var(--p1);border-radius:24px;padding:4px 30px 4px 52px;line-height:1.2}
 .pad{display:grid;grid-template-columns:repeat(3,140px);gap:14px}
 .pad button{font:inherit;font-size:48px;height:92px;border-radius:20px;border:4px solid #1a0705;border-bottom-width:9px;background:linear-gradient(#9a4a2a,#6a2e18);color:#fff}
@@ -100,7 +109,7 @@ canvas{width:1600px;height:1000px;flex:none;border-radius:22px;border:5px solid 
 <div id="draft"><div class="dp"><div class="dpi" id="dp0"></div></div><div class="dp"><div class="dpi" id="dp1"></div></div></div>
 <div id="menu"></div><div id="toast"></div>
 </div>
-<div id="turn"><b>📱↻</b>Bitte dreh dein Handy quer!<small>Lava-Duell spielt man im Querformat.</small></div>
+<div id="turn"><b>📱↻</b>Bitte dreh dein Handy quer!<small>Lavaburg spielt man im Querformat.</small></div>
 <div style="display:none">
 </div>
 <!-- PeerJS 1.5.5 (MIT-Lizenz, Copyright (c) 2015 Michelle Bu and Eric Zhang, https://peerjs.com) – nur für den Online-Modus -->
@@ -383,19 +392,59 @@ const TAG={Bogen:'schnell',Kanone:'Fläche',Frost:'bremst',Blitz:'springt',Balli
  Schleim:'teilt sich',Sandwurm:'gräbt sich ein',Fee:'fliegt+heilt',Trommler:'macht schneller',Yeti:'friert Türme',Pirat:'klaut Gold','Schildkröte':'Panzer 50%','Phönix':'lebt 2x',Minotaurus:'wird wütend',Nekromant:'ruft Skelette',
  Pilz:'Giftwolke',Fallensteller:'legt Minen',Orakel:'Reichweite+',Dreizack:'durchbohrt',Regenbogen:'Zufallseffekt','Säure':'Rüstung kaputt',Uhrturm:'Zeitlupe','Feuerwerk':'4 Explosionen','Schwarzes Loch':'hält fest',Skorpion:'Gift stapelt',
  Ratten:'5 auf einmal',Schatten:'unsichtbar',Ballon:'3 Goblins drin',Schnecke:'nicht bremsbar',Roboter:'kein Gift/Stopp',Krake:'3 Türme',Dino:'stampft','Dschinn':'teleportiert','Bär':'brüllt',Einhorn:'Schutzschild'};
-// ===================== Spielstand: Spielmünzen und Freischaltungen =====================
-// Wird im Browser gespeichert (localStorage). Am Anfang sind nur die 5 billigsten Türme und Truppen frei.
-const SAVE_KEY='lavaDuell.save.v1';
+// ===================== Spieler-Konto: Name + Geheimcode =====================
+// Jeder Spieler hat ein Konto mit Namen und Geheimcode. Der Code wird NIE im Klartext
+// gespeichert, sondern nur sein "Fingerabdruck" (PBKDF2-Hash). Im Konto liegen Spielmünzen und Freischaltungen.
+// Ohne CLOUD bleiben die Konten auf diesem Gerät. Mit CLOUD (Supabase) gehen sie auf allen Geräten.
+const CLOUD={url:'',key:''};
+const ACC_KEY='lavaburg.konten.v1',CUR_KEY='lavaburg.angemeldet',OLD_KEY='lavaDuell.save.v1';
 function cheapest(A){return A.map((o,i)=>[o.cost,i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,5).map(x=>x[1])}
-function loadSave(){let d=null;try{d=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){}if(!d||!Array.isArray(d.t)||!Array.isArray(d.u))d={coins:0,t:cheapest(T),u:cheapest(U),wins:0};return d}
-function store(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SV))}catch(e){}}
-let SV=loadSave();
+const freshSave=()=>({coins:0,t:cheapest(T),u:cheapest(U),wins:0});
+const okSave=d=>!!d&&Array.isArray(d.t)&&Array.isArray(d.u)&&typeof d.coins==='number';
+function cleanSave(d){if(!okSave(d))return freshSave();const f=(a,n)=>[...new Set(a.filter(i=>Number.isInteger(i)&&i>=0&&i<n))];
+ const t=f(d.t,T.length),u=f(d.u,U.length);for(const i of cheapest(T))if(!t.includes(i))t.push(i);for(const i of cheapest(U))if(!u.includes(i))u.push(i);
+ return{coins:Math.max(0,Math.floor(d.coins)||0),t,u,wins:Math.max(0,Math.floor(d.wins)||0),nm:typeof d.nm==='string'?d.nm.slice(0,16):''}}
+function accAll(){try{return JSON.parse(localStorage.getItem(ACC_KEY))||{}}catch(e){return{}}}
+function accPut(a){try{localStorage.setItem(ACC_KEY,JSON.stringify(a))}catch(e){}}
+const nkey=n=>n.trim().replace(/\s+/g,' ').toLowerCase();
+const nameOK=n=>/^[\p{L}\p{N} _\-]{2,16}$/u.test(n.trim());
+async function codeHash(name,code){const salt='lavaburg|'+nkey(name);
+ if(window.crypto&&crypto.subtle){const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(code),'PBKDF2',false,['deriveBits']);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:e.encode(salt),iterations:100000,hash:'SHA-256'},k,256);return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}
+ let h=2166136261;const str=salt+'|'+code;for(let r=0;r<20000;r++)for(let i=0;i<str.length;i++){h^=str.charCodeAt(i)+r;h=Math.imul(h,16777619)>>>0}return 'x'+h.toString(16)}
+async function rpc(fn,args){const r=await fetch(CLOUD.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:CLOUD.key,Authorization:'Bearer '+CLOUD.key},body:JSON.stringify(args)});
+ if(!r.ok)throw new Error('cloud '+r.status);return r.json()}
+let ACC=null,SV=freshSave(),FAILS=0,LOCK=0,saveT=0;
+function useAcc(name,h,save){SV=cleanSave(save);if(SV.nm&&nkey(SV.nm)===nkey(name))name=SV.nm;ACC={k:nkey(name),name:name.trim(),h};SV.nm=ACC.name;const all=accAll();all[ACC.k]={name:ACC.name,h,save:SV};accPut(all);
+ try{localStorage.setItem(CUR_KEY,ACC.k)}catch(e){}PK=[0,1].map(()=>({t:SV.t.slice(0,5),u:SV.u.slice(0,5)}))}
+function store(){if(!ACC)return;const all=accAll();all[ACC.k]={name:ACC.name,h:ACC.h,save:SV};accPut(all);
+ if(CLOUD.url){clearTimeout(saveT);const a={p_name:ACC.k,p_hash:ACC.h,p_save:SV};saveT=setTimeout(()=>rpc('lb_save',a).catch(()=>{}),800)}}
+// gibt einen Fehlertext zurück oder '' wenn es geklappt hat
+async function accCreate(name,code){if(!nameOK(name))return 'Der Name braucht 2 bis 16 Buchstaben oder Zahlen.';if(code.length<4)return 'Der Geheimcode braucht mindestens 4 Zeichen.';
+ const k=nkey(name),all=accAll(),h=await codeHash(name,code);let save=freshSave();
+ if(!Object.keys(all).length){try{const o=JSON.parse(localStorage.getItem(OLD_KEY));if(okSave(o))save=o}catch(e){}}
+ save=cleanSave(save);save.nm=name.trim();
+ if(CLOUD.url){try{const ok=await rpc('lb_register',{p_name:k,p_hash:h,p_save:save});if(!ok)return 'Den Namen „'+name.trim()+'“ gibt es schon. Nimm bitte einen anderen.'}catch(e){return 'Keine Verbindung zum Internet. Versuch es gleich nochmal.'}}
+ else if(all[k])return 'Den Namen „'+name.trim()+'“ gibt es auf diesem Gerät schon. Nimm einen anderen oder logge dich ein.';
+ useAcc(name,h,save);try{localStorage.removeItem(OLD_KEY)}catch(e){}return ''}
+async function accLogin(name,code){if(Date.now()<LOCK)return 'Zu oft falsch. Warte bitte '+Math.ceil((LOCK-Date.now())/1000)+' Sekunden.';
+ if(!nameOK(name)||!code)return 'Gib bitte deinen Namen und deinen Geheimcode ein.';
+ const k=nkey(name),loc=accAll()[k],h=await codeHash(name,code);
+ const bad=()=>{FAILS++;if(FAILS>=5){FAILS=0;LOCK=Date.now()+30000}return 'Name oder Geheimcode stimmt nicht.'};
+ if(CLOUD.url){try{let sv=await rpc('lb_login',{p_name:k,p_hash:h});
+   if(sv==='locked')return 'Zu oft falsch. Warte bitte eine Minute.';
+   if(!sv&&loc&&loc.h===h){const ok=await rpc('lb_register',{p_name:k,p_hash:h,p_save:cleanSave(loc.save)});if(ok)sv=loc.save}
+   if(!sv)return bad();FAILS=0;useAcc(loc?loc.name:name,h,sv);return ''}
+  catch(e){if(!loc||loc.h!==h)return 'Keine Verbindung zum Internet. Versuch es gleich nochmal.'}}
+ if(!loc||loc.h!==h)return bad();FAILS=0;useAcc(loc.name,h,loc.save);return ''}
+function accLogout(){clearTimeout(saveT);ACC=null;SV=freshSave();try{localStorage.removeItem(CUR_KEY)}catch(e){}}
+(function(){const k=localStorage.getItem(CUR_KEY),a=k&&accAll()[k];if(a&&a.h)useAcc(a.name,a.h,a.save)})();
 const price=o=>Math.max(5,Math.round(o.cost/10));
 const hasT=i=>SV.t.includes(i),hasU=i=>SV.u.includes(i);
 let MODE='local',ME=0,BOT=null,NET=null,JOIN='',SHOP={tab:'t',pend:null};
-PK=[0,1].map(()=>({t:SV.t.slice(0,5),u:SV.u.slice(0,5)}));
+if(!ACC)PK=[0,1].map(()=>({t:SV.t.slice(0,5),u:SV.u.slice(0,5)}));
 const isGuest=()=>MODE==='online'&&!!NET&&!NET.host;
-function who(p){return MODE==='local'?'Spieler '+(p+1):p===ME?'Du':MODE==='solo'?'Computer':'Gegner'}
+function who(p){return MODE==='local'?'Spieler '+(p+1):p===ME?(ACC?ACC.name:'Du'):MODE==='solo'?'Computer':'Gegner'}
 let toastT=0;function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>el.style.display='none',2300)}
 
 // ===================== Seitenleisten (Knöpfe für Türme und Truppen) =====================
@@ -448,18 +497,29 @@ function gameOver(w){let title,coins=0;const L=Math.max(0,Math.floor(S.lives[w])
 // ===================== Menü und Freischalt-Laden =====================
 function menuHide(){document.getElementById('menu').style.display='none'}
 function leaveToMenu(){netClose();MODE='local';ME=0;BOT=null;if(S)S.started=false;ov(null);document.getElementById('draft').style.display='none';showMenu('main')}
-function showMenu(v='main',arg){const m=document.getElementById('menu');m.style.display='flex';const coins=`<div class="coins">🪙 ${SV.coins} Spielmünzen</div>`,back=(g='main')=>`<button class="back" data-go="${g}">← Zurück</button>`;let h='';
- if(v==='main')h=`<h1>Lava-Duell</h1>${coins}<div class="mbtns"><button data-go="solo">🤖 Solo<small>gegen den Computer</small></button><button data-go="local">👥 Zu zweit<small>an einem Gerät</small></button><button data-go="online">🌐 Online<small>mit Raum-Code</small></button><button data-go="shop">🔓 Freischalten<small>${SV.t.length}/${T.length} Türme · ${SV.u.length}/${U.length} Truppen</small></button></div><p class="hint">Gewinne Spiele, dann gibt es Spielmünzen: 1 🪙 für jedes Leben, das deine Burg am Ende noch hat. Damit schaltest du neue Türme und Truppen frei.<br>Turm antippen = verbessern · gedrückt halten = verkaufen · Power-ups antippen = einsammeln</p>`;
+function showMenu(v='main',arg){const m=document.getElementById('menu');m.style.display='flex';const coins=`<div class="coins">🪙 ${SV.coins} Spielmünzen</div>`,back=(g='main')=>`<button class="back" data-go="${g}">← Zurück</button>`,acct=ACC?`<div class="acct">👤 ${esc(ACC.name)}<button class="back" data-go="logout">Abmelden</button></div>`:'';let h='';
+ if(!ACC&&v!=='login'&&v!=='new')v='login';
+ if(v==='login'||v==='new'){const nw=v==='new',kn=Object.values(accAll()).map(a=>a.name);
+  h=`<h1>Lavaburg</h1><p>${nw?'Neues Konto: Denk dir einen Namen und einen Geheimcode aus. Den Code verrätst du niemandem!':'Wer spielt? Gib deinen Namen und deinen Geheimcode ein.'}</p>`+(!nw&&kn.length?`<div class="known">${kn.map(n=>`<button data-name="${esc(n)}">👤 ${esc(n)}</button>`).join('')}</div>`:'')+
+  `<form class="lform" id="lf" autocomplete="off"><label>Name<input id="ln" maxlength="16" autocapitalize="words" spellcheck="false" value="${esc(arg||'')}"></label><label>Geheimcode<input id="lc" type="password" maxlength="20" autocomplete="${nw?'new-password':'current-password'}"></label><div class="lerr" id="le"></div><div class="mbtns"><button type="submit">${nw?'✨ Konto anlegen':'▶ Einloggen'}</button></div></form>`+
+  `<button class="back" data-go="${nw?'login':'new'}">${nw?'← Ich habe schon ein Konto':'Ich bin neu → Konto anlegen'}</button><p class="hint">${CLOUD.url?'Mit Name und Code kannst du auf jedem Gerät weiterspielen.':'Dein Konto wird auf diesem Gerät gespeichert.'} Merk dir deinen Code gut!</p>`}
+ if(v==='main')h=`<h1>Lavaburg</h1>${acct}${coins}<div class="mbtns"><button data-go="solo">🤖 Solo<small>gegen den Computer</small></button><button data-go="local">👥 Zu zweit<small>an einem Gerät</small></button><button data-go="online">🌐 Online<small>mit Raum-Code</small></button><button data-go="shop">🔓 Freischalten<small>${SV.t.length}/${T.length} Türme · ${SV.u.length}/${U.length} Truppen</small></button></div><p class="hint">Gewinne Spiele, dann gibt es Spielmünzen: 1 🪙 für jedes Leben, das deine Burg am Ende noch hat. Damit schaltest du neue Türme und Truppen frei.<br>Turm antippen = verbessern · gedrückt halten = verkaufen · Power-ups antippen = einsammeln</p>`;
  else if(v==='solo')h=`<h1>Solo</h1><p>Wie stark soll der Computer sein?</p><div class="mbtns"><button data-go="bot0">😊 Leicht</button><button data-go="bot1">😐 Mittel</button><button data-go="bot2">😈 Schwer</button></div>${back()}`;
  else if(v==='online')h=`<h1>Online</h1><p>Ihr braucht beide Internet. Einer tippt auf „Spiel erstellen“ und sagt dem anderen den Code. Der andere tippt auf „Spiel beitreten“ und gibt den Code ein.</p><div class="mbtns"><button data-go="host">🏠 Spiel erstellen</button><button data-go="join">🔑 Spiel beitreten</button></div>${back()}`;
- else if(v==='noonline')h=`<h1 class="sm">Online geht hier noch nicht</h1><p>Diese Version läuft innerhalb von Claude. Dort darf das Spiel keine direkte Verbindung zu einem anderen Gerät aufbauen. Für Online braucht Lava-Duell eine eigene Webadresse, zum Beispiel bei GitHub Pages. Solo und Zu zweit funktionieren hier ganz normal!</p>${back('online')}`;
+ else if(v==='noonline')h=`<h1 class="sm">Online geht hier noch nicht</h1><p>Diese Version läuft innerhalb von Claude. Dort darf das Spiel keine direkte Verbindung zu einem anderen Gerät aufbauen. Für Online braucht Lavaburg eine eigene Webadresse, zum Beispiel bei GitHub Pages. Solo und Zu zweit funktionieren hier ganz normal!</p>${back('online')}`;
  else if(v==='host')h=`<h1>Spiel erstellt</h1><p>Sag deinem Mitspieler diesen Code:</p><div class="code">${arg}</div><p id="nst">Verbinde mit dem Online-Dienst …</p><button class="back" data-go="cancel">Abbrechen</button>`;
  else if(v==='join')h=`<h1>Spiel beitreten</h1><p>Tippe den Code von deinem Mitspieler ein:</p><div class="code">${(JOIN+'·····').slice(0,5)}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><p id="nst">${arg||''}</p><button class="back" data-go="cancel">Abbrechen</button>`;
  else if(v==='shop'){const A=SHOP.tab==='t'?T:U,own=SHOP.tab==='t'?SV.t:SV.u;
   h=`<h1 class="sm">Freischalten</h1>${coins}<div class="tabs"><button data-tab="t" class="${SHOP.tab==='t'?'on':''}">🏰 Türme ${SV.t.length}/${T.length}</button><button data-tab="u" class="${SHOP.tab==='u'?'on':''}">⚔️ Truppen ${SV.u.length}/${U.length}</button></div><div class="sg">`+
   A.map((o,i)=>{const ok=own.includes(i),key=SHOP.tab+i,pend=SHOP.pend===key;return `<div class="si ${ok?'own':''} ${pend?'pend':''} ${!ok&&SV.coins<price(o)?'poor':''}" data-i="${i}">${o.nu?'<em>NEU</em>':''}<b>${o.e}</b>${o.n}<s>${TAG[o.n]||''}</s><i>${ok?'✔ frei':pend?'Nochmal tippen = kaufen':price(o)+' 🪙'}</i></div>`}).join('')+`</div>${back()}`}
- m.innerHTML=h}
-document.getElementById('menu').addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-k],[data-tab],.si');if(!b)return;
+ m.innerHTML=h;const f=document.getElementById('lf');if(f){const n=document.getElementById('ln'),c=document.getElementById('lc');(n.value?c:n).focus({preventScroll:true});
+  f.onsubmit=async e=>{e.preventDefault();const le=document.getElementById('le');le.textContent='Moment …';const err=await(v==='new'?accCreate:accLogin)(n.value,c.value);
+   if(err){le.textContent=err;c.value='';c.focus()}else{showMenu('main');toast('Hallo '+ACC.name+'! 👋')}}}}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
+document.getElementById('menu').addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-k],[data-tab],[data-name],.si');if(!b)return;
+ if(b.dataset.name!==undefined){showMenu('login',b.dataset.name);return}
+ if(b.dataset.go==='logout'){accLogout();showMenu('login');return}
+ if(b.dataset.go==='login'||b.dataset.go==='new'){showMenu(b.dataset.go);return}
  if(b.dataset.tab){SHOP.tab=b.dataset.tab;SHOP.pend=null;showMenu('shop');return}
  if(b.classList.contains('si')){const i=+b.dataset.i,A=SHOP.tab==='t'?T:U,own=SHOP.tab==='t'?SV.t:SV.u,key=SHOP.tab+i;if(own.includes(i))return;const pr=price(A[i]);
   if(SV.coins<pr){SHOP.pend=null;showMenu('shop');toast('Dafür brauchst du '+pr+' 🪙 – du hast '+SV.coins+' 🪙');return}
