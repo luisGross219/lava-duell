@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1a0705">
 <title>Lavaburg</title>
 <meta name="claude:search" content="Lavaburg ist ein buntes Tower-Defense-Duell auf Lava-Karten mit zwei Burgen. Man baut Türme, schickt Truppen zum Gegner, sammelt Power-ups und besiegt Bosse. Mit Kampagne, Solo gegen den Computer, Spiel zu zweit an einem Gerät, Karten-Editor, Abzeichen, Spielmünzen zum Freischalten sowie Musik und Soundeffekten.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
@@ -52,7 +53,26 @@ canvas{width:1600px;height:1000px;flex:none;border-radius:22px;border:5px solid 
 #bar{display:none}
 #app.single{flex-direction:column;align-items:center}
 #app.single .side{display:none}
-#app.endless .sbs{display:none}#app.endless .tbs{flex:10}
+#app.endless .sbs{display:none}
+#invite{position:absolute;left:50%;top:30px;transform:translateX(-50%);z-index:40;display:none;align-items:center;gap:16px;background:#fff6e0;color:#1a0705;border:5px solid #1a0705;border-radius:24px;padding:16px 28px;font-size:30px;box-shadow:0 10px 0 #1a0705}
+#invite button{font:28px 'Lilita One',system-ui,sans-serif;padding:10px 22px;border-radius:16px;border:3px solid #1a0705;background:#ffd23a;cursor:pointer}#invite button+button{background:#e8d8c8}
+#menu .rk td .back{margin:0 4px}
+#chat{position:absolute;left:24px;top:24px;z-index:20;display:none;flex-direction:column;align-items:flex-start;gap:10px}
+#chat>button{font-size:54px;width:96px;height:96px;border-radius:50%;border:4px solid #1a0705;background:#ffd23a;cursor:pointer}
+#chatl{display:none;flex-direction:column;gap:8px}#chat.open #chatl{display:flex}
+#chatl button{font:26px 'Lilita One',system-ui,sans-serif;padding:10px 18px;border-radius:16px;border:3px solid #1a0705;background:#fff6e0;color:#1a0705;cursor:pointer;text-align:left}
+.sw0{display:inline-block;width:64px;height:64px;border-radius:50%;border:4px solid #1a0705;box-shadow:inset 0 -8px 0 #0004}
+#menu .dly{display:flex;flex-direction:column;gap:14px;width:1000px}
+#menu .dq{display:flex;align-items:center;gap:18px;background:#0007;border:3px solid #ffffff22;border-radius:18px;padding:14px 22px;font-size:30px;text-align:left}
+#menu .dq.ok{border-color:#7dff4a;background:#1a3a0a99}#menu .dq b{font-size:48px;font-weight:normal}#menu .dq div{flex:1}
+#menu .dq i{display:block;height:16px;border-radius:8px;background:#3a1a0a;margin-top:8px;overflow:hidden}#menu .dq i u{display:block;height:100%;background:linear-gradient(90deg,#ffd23a,#ff8a1a)}
+#menu .dq small{font-size:24px;color:#ffd23a;min-width:120px;text-align:right}
+#menu .tour{display:flex;gap:30px;align-items:center}#menu .tround{display:flex;flex-direction:column;gap:18px}
+#menu .tround>b{font-size:30px;color:#ffd23a;font-weight:normal}
+#menu .tm{background:#0007;border:3px solid #ffffff22;border-radius:14px;padding:8px 16px;font-size:24px;min-width:230px;text-align:left}
+#menu .tm.next{border-color:#ffd23a;box-shadow:0 0 20px #ffd23a88}#menu .tm .w{color:#7dff4a}#menu .tm .l{opacity:.45;text-decoration:line-through}
+#menu .tnames{display:grid;grid-template-columns:repeat(4,240px);gap:12px}#menu .tnames input{font:26px system-ui,sans-serif;padding:10px;border-radius:12px;border:3px solid #1a0705;width:100%;box-sizing:border-box}
+#menu .tcnt button.on{background:#ffd23a}#app.endless .tbs{flex:10}
 #app.single #stage{flex:none;height:912px;width:1920px}
 #app.single canvas{width:1459px;height:912px}
 #app.single #bar{display:flex;height:168px;width:1920px;align-items:center;justify-content:center;padding-bottom:10px}
@@ -157,6 +177,11 @@ if(!window.PointerEvent&&window.EventTarget){const _a=EventTarget.prototype.addE
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=1280,H=800,PI=Math.PI;
 // Full HD: Spielwelt 1280x800 Einheiten wird mit 1600x1000 Pixeln gezeichnet (Faktor 1.25),
 // auf scharfen Bildschirmen (Retina, 4K) noch feiner (Q bis 1.5).
+// ===================== App zum Installieren: läuft dann auch ohne Internet =====================
+let INSTALL=null;const IS_APP=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone===true;
+const CAN_SW='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude|anthropic/i.test(location.hostname);
+if(CAN_SW)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e});
 // ===================== Einstellungen (werden auf dem Gerät gespeichert) =====================
 const SET=Object.assign({vs:1,vm:.7,wx:1,dn:1,speed:1,diff:1,gfx:'auto'},(()=>{try{return JSON.parse(localStorage.getItem('lavaburg.set'))||{}}catch(e){return{}}})());
 function setSave(){try{localStorage.setItem('lavaburg.set',JSON.stringify(SET))}catch(e){}}
@@ -496,6 +521,9 @@ const TAG={Bogen:'schnell',Kanone:'Fläche',Frost:'bremst',Blitz:'springt',Balli
  Hase:'superschnell',Zwerg:'Rüstung',Elfe:'heilt, schnell',Mammut:'stampft',Wespen:'5 fliegen',Geisterritter:'Rüstung+weicht aus',Lavawurm:'gräbt sich ein',Hydra:'2 neue Köpfe',Eisgeist:'friert Türme',Kaiser:'macht schneller',Megaboss:'eigener Boss!',
  Eisturm:'bremst+friert alle',Goldpfeil:'+1 Gold pro Treffer',Windspiel:'3 Ziele, pustet zurück',Riesenkanone:'Riesen-Explosion',Lichtturm:'Strahl, sieht Unsichtbare',
  Igel:'Stacheln: Rüstung',Pinguin:'rutscht: nicht bremsbar',Fuchs:'schlau: weicht aus',Riesenkrabbe:'Panzer 50%',Elefant:'stampft Türme'};
+// ===================== Farben (Skins) für Burg, Türme und Truppen =====================
+const SKINS=[{n:'Eisblau',c:'#4ad8ff',cost:0},{n:'Lila',c:'#d27bff',cost:0},{n:'Feuerrot',c:'#ff5a5a',cost:30},{n:'Giftgrün',c:'#7dff6b',cost:30},{n:'Sonnengelb',c:'#ffe23a',cost:40},{n:'Pink',c:'#ff7ad8',cost:40},{n:'Orange',c:'#ff9a2a',cost:40},{n:'Türkis',c:'#2affd0',cost:50},{n:'Schneeweiß',c:'#f2f6ff',cost:60},{n:'Gold',c:'#ffc61a',cost:80},{n:'Rubin',c:'#ff2a6a',cost:80},{n:'Ozean',c:'#3a7aff',cost:80}];
+const DEFCOL=['#4ad8ff','#d27bff'],okSk=i=>Number.isInteger(i)&&i>=0&&i<SKINS.length;
 // ===================== Spieler-Konto: Name + Geheimcode =====================
 // Jeder Spieler hat ein Konto mit Namen und Geheimcode. Der Code wird NIE im Klartext
 // gespeichert, sondern nur sein "Fingerabdruck" (PBKDF2-Hash). Im Konto liegen Spielmünzen und Freischaltungen.
@@ -503,7 +531,7 @@ const TAG={Bogen:'schnell',Kanone:'Fläche',Frost:'bremst',Blitz:'springt',Balli
 const CLOUD={url:'',key:''};
 const ACC_KEY='lavaburg.konten.v1',CUR_KEY='lavaburg.angemeldet',OLD_KEY='lavaDuell.save.v1';
 function cheapest(A){return A.map((o,i)=>[o.cost,i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,5).map(x=>x[1])}
-const freshSave=()=>({coins:0,t:cheapest(T),u:cheapest(U),wins:0});
+const freshSave=()=>({coins:0,t:cheapest(T),u:cheapest(U),wins:0,sko:[0,1],sk:0});
 const okSave=d=>!!d&&Array.isArray(d.t)&&Array.isArray(d.u)&&typeof d.coins==='number';
 function cleanSave(d){if(!okSave(d))return freshSave();const f=(a,n)=>[...new Set(a.filter(i=>Number.isInteger(i)&&i>=0&&i<n))];
  const t=f(d.t,T.length),u=f(d.u,U.length);for(const i of cheapest(T))if(!t.includes(i))t.push(i);for(const i of cheapest(U))if(!u.includes(i))u.push(i);
@@ -511,7 +539,9 @@ function cleanSave(d){if(!okSave(d))return freshSave();const f=(a,n)=>[...new Se
  ach:(d.ach&&typeof d.ach==='object')?Object.fromEntries(Object.keys(d.ach).filter(k=>/^[a-z0-9]{1,20}$/.test(k)).slice(0,60).map(k=>[k,1])):{},
  st:Object.fromEntries(['k','b','tw','mw'].map(k=>[k,k==='mw'?(Array.isArray(d.st&&d.st.mw)?d.st.mw.filter(x=>typeof x==='string').slice(0,40):[]):Math.max(0,Math.floor(d.st&&d.st[k])||0)])),
  maps:Array.isArray(d.maps)?d.maps.filter(m=>m&&Array.isArray(m.p)&&m.p.length>=3&&m.p.length<=24&&m.p.every(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1]))).slice(0,5).map(m=>({n:String(m.n||'Meine Karte').slice(0,16),p:m.p.map(q=>[Math.round(q[0]),Math.round(q[1])]),ti:m.ti|0})):[],
- camp:Math.max(0,Math.min(10,Math.floor(d.camp)||0)),tut:d.tut?1:0,hs:Math.max(0,Math.min(9999,Math.floor(d.hs)||0))}}
+ camp:Math.max(0,Math.min(10,Math.floor(d.camp)||0)),tut:d.tut?1:0,hs:Math.max(0,Math.min(9999,Math.floor(d.hs)||0)),sko:(()=>{const a=f(Array.isArray(d.sko)?d.sko:[],SKINS.length);for(const i of[0,1])if(!a.includes(i))a.push(i);return a})(),sk:okSk(d.sk)&&Array.isArray(d.sko)&&d.sko.includes(d.sk)?d.sk:0,
+ dly:(d.dly&&typeof d.dly.d==='string'&&Array.isArray(d.dly.p)&&Array.isArray(d.dly.ok))?{d:d.dly.d.slice(0,10),p:[0,1,2].map(i=>Math.max(0,Math.floor(d.dly.p[i])||0)),ok:[0,1,2].map(i=>d.dly.ok[i]?1:0)}:null,sto:d.sto?1:0,
+ rs:(d.rs&&d.rs.v===1&&Array.isArray(d.rs.tw)&&Array.isArray(d.rs.en)&&d.rs.s&&JSON.stringify(d.rs).length<30000)?d.rs:null}}
 function accAll(){try{return JSON.parse(localStorage.getItem(ACC_KEY))||{}}catch(e){return{}}}
 function accPut(a){try{localStorage.setItem(ACC_KEY,JSON.stringify(a))}catch(e){}}
 const nkey=n=>n.trim().replace(/\s+/g,' ').toLowerCase();
@@ -549,14 +579,23 @@ function accLogout(){clearTimeout(saveT);ACC=null;SV=freshSave();loadCustomMaps(
 (function(){const k=localStorage.getItem(CUR_KEY),a=k&&accAll()[k];if(a&&a.h)useAcc(a.name,a.h,a.save)})();
 const price=o=>Math.max(5,Math.round(o.cost/10));
 const hasT=i=>SV.t.includes(i),hasU=i=>SV.u.includes(i);
-let MODE='local',ME=0,BOT=null,NET=null,JOIN='',SHOP={tab:'t',pend:null};
+let WATCHJ=false,TOUR=null,MODE='local',ME=0,BOT=null,NET=null,JOIN='',SHOP={tab:'t',pend:null};
 if(!ACC)PK=[0,1].map(()=>({t:SV.t.slice(0,5),u:SV.u.slice(0,5)}));
 const isGuest=()=>MODE==='online'&&!!NET&&!NET.host;
-function who(p){if(MODE==='endless')return p===ME?(ACC?ACC.name:'Du'):'Monster';return MODE==='local'?'Spieler '+(p+1):p===ME?(ACC?ACC.name:'Du'):MODE==='solo'?'Computer':'Gegner'}
+function who(p){if(NET&&NET.watcher)return 'Spieler '+(p+1);if(MODE==='local'&&TOUR&&TOUR.cur)return TOUR.n[TOUR.cur.m[p]];if(MODE==='endless')return p===ME?(ACC?ACC.name:'Du'):'Monster';return MODE==='local'?'Spieler '+(p+1):p===ME?(ACC?ACC.name:'Du'):MODE==='solo'?'Computer':'Gegner'}
+// ===================== Schnell-Chat (nur feste, freundliche Sätze – man kann nichts Eigenes schreiben) =====================
+const CHAT=['👋 Hallo!','👍 Gut gemacht!','😄 Haha!','😮 Wow!','🍀 Viel Glück!','🤝 Gutes Spiel!','😅 Ups!','🔥 Los geht\'s!','🙏 Danke!','😎 Stark!'];
+let CHB=[],CHT=0,CHR=[0,0];
+const chatEl=document.createElement('div');chatEl.id='chat';chatEl.innerHTML='<button id="chatb">💬</button><div id="chatl">'+CHAT.map((t,i)=>`<button data-c="${i}">${t}</button>`).join('')+'</div>';document.getElementById('app').appendChild(chatEl);
+chatEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='chatb'){chatEl.classList.toggle('open');return}chatSend(+b.dataset.c);chatEl.classList.remove('open')});
+function chatSay(p,i){if(!Number.isInteger(i)||i<0||i>=CHAT.length||(p!==0&&p!==1))return;const now=performance.now();if(now-CHR[p]<700)return;CHR[p]=now;CHB=CHB.filter(c=>c.p!==p);CHB.push({p,txt:CHAT[i],t:0});sfx('click')}
+function chatSend(i){const now=performance.now();if(now-CHT<1500||!NET||NET.watcher)return;CHT=now;chatSay(ME,i);netSend({t:'chat',i,p:ME})}
+function chatDraw(){for(const c of CHB){c.t+=FDT;const x=c.p?1110:170,y=245,a=Math.min(1,(3.5-c.t)*2);if(a<=0)continue;ctx.save();ctx.globalAlpha=Math.max(0,a);ctx.font='24px "Lilita One",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(c.txt).width+34;
+ ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,y-24,w,48,16):ctx.rect(x-w/2,y-24,w,48);ctx.moveTo(x+(c.p?18:-18),y+24);ctx.lineTo(x+(c.p?34:-34),y+44);ctx.lineTo(x+(c.p?2:-2),y+24);fo('#fff6e0',ctx,3);ctx.fillStyle='#1a0705';ctx.fillText(c.txt,x,y+1);ctx.restore()}CHB=CHB.filter(c=>c.t<3.5)}
 let toastT=0;function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>el.style.display='none',2300)}
 
 // ===================== Seitenleisten (Knöpfe für Türme und Truppen) =====================
-function panelEl(p){if(MODE==='local')return document.getElementById('p'+(p+1));return p===ME?document.getElementById('pb'):null}
+function panelEl(p){if(NET&&NET.watcher)return null;if(MODE==='local')return document.getElementById('p'+(p+1));return p===ME?document.getElementById('pb'):null}
 function layout(){document.getElementById('app').classList.toggle('single',MODE!=='local')}
 function build(){for(const id of['p1','p2','pb'])document.getElementById(id).innerHTML='';
  for(let p=0;p<2;p++){const el=panelEl(p);if(!el)continue;el.style.setProperty('--c',COL[p]);el.innerHTML=`<div class="gold"><span class="g"></span><small></small></div><div class="tbs">`+
@@ -578,7 +617,7 @@ function openDraft(){DR=PK.map(k=>({t:k.t.filter(hasT),u:k.u.filter(hasU),ok:0})
  const dr=document.getElementById('draft');dr.classList.toggle('single',MODE!=='local');dr.style.display='block';menuHide();ov(null);renderDraft()}
 function renderDraft(){if(MODE==='endless'){const d=DR[0];for(const i of SV.u)if(d.u.length<5&&!d.u.includes(i))d.u.push(i)}for(let p=0;p<2;p++){const box=document.getElementById('dp'+p),solo=MODE!=='local';box.parentNode.classList.toggle('me',!solo||p===ME);if(solo&&p!==ME){box.innerHTML='';continue}
  const st=DR[p],card=(k,i,o)=>{const own=k==='t'?hasT(i):hasU(i);return `<div class="cd ${(k==='t'?st.t:st.u).includes(i)?'on':''} ${own?'':'lk'}" data-p="${p}" data-k="${k}" data-i="${i}">${o.nu?'<em>NEU</em>':''}<b>${o.e}</b>${o.n}<i> ${own?o.cost:'🔒'+price(o)+'🪙'}</i><s>${TAG[o.n]||''}</s></div>`},full=st.t.length===5&&st.u.length===5;
- box.innerHTML=`<div class="hd"><h2>${solo?(MODE==='endless'?'Endlos – wähle 5 Türme (Truppen brauchst du hier nicht)':MODE==='solo'?'Solo – deine Auswahl':'Online – deine Auswahl'):'Spieler '+(p+1)}</h2><span class="cnt">Türme ${st.t.length}/5 · Truppen ${st.u.length}/5 · 🔒 = noch nicht freigeschaltet${solo?'<button class="back" data-back="1">← Menü</button>':''}</span></div><div class="dh">Wähle 5 Türme</div><div class="dg">`+T.map((o,i)=>card('t',i,o)).join('')+`</div><div class="dh">Wähle 5 Truppen zum Angreifen</div><div class="dg">`+U.map((o,i)=>card('u',i,o)).join('')+`</div><button class="rdy ${full?(st.ok?'ok':''):'dis'}" data-p="${p}">${st.ok?(MODE==='online'?'Bereit ✔ – warte auf deinen Gegner …':'Bereit ✔'):'Bereit'}</button>`}}
+ box.innerHTML=`<div class="hd"><h2>${!solo&&TOUR&&TOUR.cur?esc(who(p)):solo?(MODE==='endless'?'Endlos – wähle 5 Türme (Truppen brauchst du hier nicht)':MODE==='solo'?'Solo – deine Auswahl':'Online – deine Auswahl'):'Spieler '+(p+1)}</h2><span class="cnt">Türme ${st.t.length}/5 · Truppen ${st.u.length}/5 · 🔒 = noch nicht freigeschaltet${solo?'<button class="back" data-back="1">← Menü</button>':''}</span></div><div class="dh">Wähle 5 Türme</div><div class="dg">`+T.map((o,i)=>card('t',i,o)).join('')+`</div><div class="dh">Wähle 5 Truppen zum Angreifen</div><div class="dg">`+U.map((o,i)=>card('u',i,o)).join('')+`</div><button class="rdy ${full?(st.ok?'ok':''):'dis'}" data-p="${p}">${st.ok?(MODE==='online'?'Bereit ✔ – warte auf deinen Gegner …':'Bereit ✔'):'Bereit'}</button>`}}
 document.getElementById('draft').addEventListener('pointerdown',e=>{
  if(e.target.closest('[data-back]')){leaveToMenu();return}
  const c=e.target.closest('.cd'),b=e.target.closest('.rdy');
@@ -589,9 +628,11 @@ function draftReady(){
  if(MODE==='local'){if(DR[0].ok&&DR[1].ok)startGame(DR.map(d=>({t:[...d.t],u:[...d.u]})))}
  else if(MODE==='endless'){if(DR[0].ok){const pk=[{t:[...DR[0].t],u:[...DR[0].u]},botPick0()];startGame(pk)}}
  else if(MODE==='solo'){if(DR[ME].ok){const pk=[];pk[ME]={t:[...DR[ME].t],u:[...DR[ME].u]};pk[1-ME]=botPick();startGame(pk)}}
- else if(MODE==='online'&&NET){const mine=DR[ME].ok?{t:[...DR[ME].t],u:[...DR[ME].u]}:null;if(NET.host){NET.mine=mine;tryStartOnline()}else netSend({t:'pick',pk:mine})}}
-function startGame(pk,map){PK=pk;if(map===undefined)map=MAPSEL;const go=()=>{document.getElementById('draft').style.display='none';document.getElementById('app').classList.toggle('endless',MODE==='endless');reset(true);FPS={n:0,sum:0,done:FPS.done};bigMsg(MAPS[MAPI].e+' '+MAPS[MAPI].n+(MODE==='endless'?' · 🌊 Erste Welle in 15 s':' · 🛡️ 1 Minute Schutzzeit'),'#ffd23a')};
- if(map!==MAPI){toast('Karte wird gebaut …');setTimeout(()=>{setMap(map);go()},60)}else go()}
+ else if(MODE==='online'&&NET){const mine=DR[ME].ok?{t:[...DR[ME].t],u:[...DR[ME].u],sk:SV.sk}:null;if(NET.host){NET.mine=mine;tryStartOnline()}else netSend({t:'pick',pk:mine})}}
+function applySkins(pk){for(let p=0;p<2;p++)COL[p]=pk[p]&&okSk(pk[p].sk)?SKINS[pk[p].sk].c:DEFCOL[p];if(COL[0]===COL[1])COL[1]=COL[0]===DEFCOL[1]?DEFCOL[0]:DEFCOL[1];for(const k in BASES)delete BASES[k]}
+let COLK=COL.join();
+function startGame(pk,map,res){PK=pk;if(map===undefined)map=MAPSEL;if(MODE!=='online'&&PK[ME])PK[ME].sk=SV.sk;applySkins(PK);if(!res)SV.rs=null;const go=()=>{document.getElementById('draft').style.display='none';menuHide();document.getElementById('app').classList.toggle('endless',MODE==='endless');reset(true);if(res)applyResume(res);FPS={n:0,sum:0,done:FPS.done};bigMsg(MAPS[MAPI].e+' '+MAPS[MAPI].n+(MODE==='endless'?' · 🌊 Erste Welle in 15 s':' · 🛡️ 1 Minute Schutzzeit'),'#ffd23a')};
+ if(map!==MAPI||COLK!==COL.join()){COLK=COL.join();toast('Karte wird gebaut …');setTimeout(()=>{setMap(map);go()},60)}else go()}
 
 // ===================== Sound und Musik (alles wird live erzeugt, keine Dateien) =====================
 const SND={on:localStorage.getItem('lavaburg.ton')!=='0',mus:localStorage.getItem('lavaburg.musik')!=='0',ac:null,out:null,last:{}};
@@ -656,12 +697,29 @@ const ACH=[
 function achGet(id){if(!ACC||SV.ach[id])return;const a=ACH.find(x=>x[0]===id);if(!a)return;SV.ach[id]=1;SV.coins+=10;SV.earned+=10;store();sfx('ach');toast('🏅 Neues Abzeichen: '+a[1]+' '+a[2]+' (+10 🪙)')}
 function achCheck(){for(const a of ACH)if(a[4]&&!SV.ach[a[0]]&&a[4]())achGet(a[0])}
 
+// ===================== Tagesaufgaben: jeden Tag 3 neue, je 20 Münzen =====================
+const DQ=[['win','🏆','Gewinne {n} Spiel(e)',[1,2]],['kill','⚔️','Besiege {n} Gegner',[100,200,300]],['build','🏗️','Baue {n} Türme',[10,15,25]],['boss','👑','Besiege {n} Boss',[1]],['wave','🌊','Schaffe Welle {n} im Endlos-Modus',[5,8,10]],['master','💜','Baue {n} Meister-Turm (Stufe 4)',[1]],['camp','⭐','Gewinne {n} Kampagnen-Level',[1]],['lives','🛡️','Gewinne mit mindestens {n} Leben',[12,15]],['send','📯','Schicke {n} Truppen los',[30,60]]];
+let DLYC={d:'',l:[]};
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dlyList(){const d=today();if(DLYC.d===d)return DLYC.l;let h=7;for(const c of d)h=(h*31+c.charCodeAt(0))%2147483646;const r=mkRnd(h+1),idx=DQ.map((_,i)=>i),out=[];r();
+ while(out.length<3){const q=DQ[idx.splice(Math.floor(r()*idx.length),1)[0]];const n=q[3][Math.floor(r()*q[3].length)];out.push({k:q[0],e:q[1],n,t:q[2].replace('{n}',n)})}DLYC={d,l:out};return out}
+function dlyCur(){const d=today();if(!SV.dly||SV.dly.d!==d)SV.dly={d,p:[0,0,0],ok:[0,0,0]};return SV.dly}
+function dly(k,n=1,abs){if(!ACC)return;const L=dlyList();if(!L.some(q=>q.k===k))return;const D=dlyCur();L.forEach((q,i)=>{if(q.k!==k||D.ok[i])return;D.p[i]=abs?Math.max(D.p[i],n):D.p[i]+n;
+ if(D.p[i]>=q.n){D.p[i]=q.n;D.ok[i]=1;SV.coins+=20;SV.earned=(SV.earned||0)+20;sfx('ach');toast('📅 Tagesaufgabe geschafft: '+q.e+' +20 🪙');store()}})}
 // ===================== Kampagne: 10 Level gegen den Computer =====================
 const CAMP=[
  {map:0,lvl:1,inc:6,gold:100,t:'Zum Aufwärmen'},{map:1,lvl:1,inc:8,gold:140,t:'Leicht'},{map:2,lvl:1,inc:10,gold:180,t:'Schon besser'},
  {map:3,lvl:2,inc:10,gold:200,t:'Mittel'},{map:4,lvl:2,inc:11,gold:220,t:'Mittel+'},{map:6,lvl:2,inc:12,gold:240,t:'Knifflig'},
  {map:7,lvl:3,inc:13,gold:260,t:'Schwer'},{map:5,lvl:3,inc:14,gold:300,t:'Sehr schwer'},{map:3,lvl:3,inc:16,gold:340,t:'Profi'},{map:0,lvl:4,inc:18,gold:400,t:'Lava-König 👑'}];
-function startCamp(i){const c=CAMP[i];if(!c||SV.camp<i)return;MODE='solo';ME=0;MAPSEL=c.map;BOT={lvl:c.lvl,t:2,camp:i,inc:c.inc,gold:c.gold};openDraft();toast('⭐ Level '+(i+1)+': '+c.t)}
+const STORY=[['📖 Die Geschichte','🌋🏰','Vor langer Zeit stand am großen Lava-Fluss eine kleine Burg: Lavaburg. Dort lebten fröhliche Baumeister, die die besten Türme der Welt bauten.'],
+ ['Der Robo-Ritter','🤖⚔️','Eines Tages tauchte auf der anderen Seite des Flusses der Robo-Ritter auf. Er baute eine eigene Burg und will Lavaburg erobern – mit Goblins, Drachen und noch Schlimmerem!'],
+ ['Deine Aufgabe','🛡️🏹','Du bist der neue Burgherr. Baue Türme, verteidige deine Burg und schicke eigene Truppen los. Mit jedem Level wird der Robo-Ritter schlauer.'],
+ ['Der Lava-König','🔥👑','Ganz am Ende wartet der Lava-König, der stärkste Computer von allen. Schaffst du alle 10 Level, bist du der Held von Lavaburg!']];
+const CAMPS=['Der Robo-Ritter schickt seine ersten Goblins. Zeig ihm, wie gut deine Türme sind!','Im Eisgipfel ist es bitterkalt. Der Robo-Ritter hofft, dass deine Türme einfrieren.','In der Wüste ist der Weg lang. Nutze ihn, um viele Türme zu bauen!',
+ 'Im Giftsumpf blubbert es. Der Robo-Ritter baut jetzt bessere Türme.','Halbzeit! In der Kristallnacht glitzert alles – pass auf, dass du nichts übersiehst.','Im Pilzwald sprießen überall Gegner. Bleib ruhig!',
+ 'Tief unten in der Tiefsee hat der Robo-Ritter Verstärkung geholt.','Auf dem Blitzweg tobt ein Gewitter. Halte durch!','Nur noch zwei Level! Der Robo-Ritter setzt alles auf eine Karte.','Der Lava-König persönlich! Er baut sogar Meister-Türme. Das ist der große Endkampf!'];
+function startCamp(i){const c=CAMP[i];if(!c||SV.camp<i)return;menuHide();document.getElementById('draft').style.display='none';
+ showOv('⭐ Level '+(i+1)+': '+c.t,CAMPS[i],[['Los geht\'s! ⚔️',()=>{ov(null);MODE='solo';ME=0;MAPSEL=c.map;BOT={lvl:c.lvl,t:2,camp:i,inc:c.inc,gold:c.gold};openDraft()}],['Zurück',()=>{ov(null);showMenu('camp')}]])}
 
 // ===================== Karten-Editor =====================
 let ED={pts:[],n:'',ti:0};
@@ -691,14 +749,14 @@ function edCmd(c){const n=document.getElementById('edn');if(n)ED.n=n.value;
 // ===================== Ende einer Runde: Spielmünzen verteilen =====================
 function ov(h){if(!h)document.getElementById('ov').style.display='none'}
 function showOv(h,p,btns){const o=document.getElementById('ov');o.style.display='flex';o.innerHTML=`<h1>${h}</h1><p>${p}</p><div class="btns">${btns.map((b,i)=>`<button data-i="${i}">${b[0]}</button>`).join('')}</div>`;o.querySelectorAll('button').forEach(el=>el.onclick=()=>btns[+el.dataset.i][1]())}
-function gameOver(w){if(MODE==='endless'){endlessOver();return}let title,coins=0;const L=Math.max(0,Math.floor(S.lives[w]));
- if(MODE==='local'){title='Spieler '+(w+1)+' gewinnt!';coins=L}
+function gameOver(w){SV.rs=null;if(NET&&NET.watcher){sfx('win');showOv(who(w)+' gewinnt! 🏆','Das war spannend! Danke fürs Zuschauen.',[['Menü',leaveToMenu]]);return}if(MODE==='endless'){endlessOver();return}if(MODE==='local'&&TOUR&&TOUR.cur){tourResult(w);return}let title,coins=0;const L=Math.max(0,Math.floor(S.lives[w]));
+ if(MODE==='local'){title=esc(who(w))+' gewinnt!';coins=L}
  else if(w===ME){title='Du gewinnst! 🏆';coins=L}else title=MODE==='solo'?'Der Computer gewinnt!':'Dein Gegner gewinnt!';
  let camp='';
  if(coins>0){SV.coins+=coins;SV.wins=(SV.wins||0)+1;SV.earned=(SV.earned||0)+coins;
   const mk=MAPS[MAPI]&&MAPS[MAPI].cu?'eigene':(MAPS[MAPI]||{}).n;if(mk&&!SV.st.mw.includes(mk))SV.st.mw.push(mk);
-  if(S.lives[w]>=20)achGet('perfekt');if(MODE==='solo'&&BOT&&BOT.lvl>=3&&BOT.camp===undefined)achGet('schwer');if(MODE==='online')achGet('online1');
-  if(MODE==='solo'&&BOT&&BOT.camp!==undefined){const L=BOT.camp+1;if(SV.camp<L){SV.camp=L;const bonus=10+L*5;SV.coins+=bonus;SV.earned+=bonus;camp=`<br>⭐ Level ${L} geschafft! Bonus: <b style="color:#ffd23a">${bonus} 🪙</b>`}else camp=`<br>⭐ Level ${L} nochmal geschafft!`}
+  if(S.lives[w]>=20)achGet('perfekt');dly('win');dly('lives',L,true);if(MODE==='solo'&&BOT&&BOT.camp!==undefined)dly('camp');if(MODE==='solo'&&BOT&&BOT.lvl>=3&&BOT.camp===undefined)achGet('schwer');if(MODE==='online')achGet('online1');
+  if(MODE==='solo'&&BOT&&BOT.camp!==undefined){const L=BOT.camp+1;if(SV.camp<L){SV.camp=L;const bonus=10+L*5;SV.coins+=bonus;SV.earned+=bonus;camp=`<br>⭐ Level ${L} geschafft! Bonus: <b style="color:#ffd23a">${bonus} 🪙</b>`+(L===10?'<br>🎉 Du hast den Lava-König besiegt! Du bist der Held von Lavaburg!':'')}else camp=`<br>⭐ Level ${L} nochmal geschafft!`}
   store()}
  sfx(MODE==='local'||w===ME?'win':'lose');achCheck();
  if(MODE==='online'&&NET&&NET.host){sendSnap();netSend({t:'over',w,lv:S.lives})}
@@ -708,18 +766,21 @@ function gameOver(w){if(MODE==='endless'){endlessOver();return}let title,coins=0
 
 // ===================== Menü und Freischalt-Laden =====================
 function menuHide(){document.getElementById('menu').style.display='none'}
-function leaveToMenu(){store();netClose();MODE='local';ME=0;BOT=null;if(S)S.started=false;ov(null);document.getElementById('draft').style.display='none';showMenu('main')}
+function leaveToMenu(){snapSave(true);if(TOUR)TOUR.cur=null;store();netClose();MODE='local';ME=0;BOT=null;if(S)S.started=false;ov(null);document.getElementById('draft').style.display='none';showMenu('main')}
 function showMenu(v='main',arg){const m=document.getElementById('menu');m.style.display='flex';const coins=`<div class="coins">🪙 ${SV.coins} Spielmünzen</div>`,back=(g='main')=>`<button class="back" data-go="${g}">← Zurück</button>`,acct=ACC?`<div class="acct">👤 ${esc(ACC.name)}<button class="back" data-go="logout">Abmelden</button><button class="back" data-go="snd">${SND.on?'🔊 Ton':'🔇 Ton'}</button><button class="back" data-go="mus">${SND.mus?'🎵 Musik':'🚫 Musik'}</button></div>`:'';let h='';
  if(!ACC&&v!=='login'&&v!=='new')v='login';
  if(v==='login'||v==='new'){const nw=v==='new',kn=Object.values(accAll()).map(a=>a.name);
   h=`<h1>Lavaburg</h1><p>${nw?'Neues Konto: Denk dir einen Namen und einen Geheimcode aus. Den Code verrätst du niemandem!':'Wer spielt? Gib deinen Namen und deinen Geheimcode ein.'}</p>`+(!nw&&kn.length?`<div class="known">${kn.map(n=>`<button data-name="${esc(n)}">👤 ${esc(n)}</button>`).join('')}</div>`:'')+
   `<form class="lform" id="lf" autocomplete="off"><label>Name<input id="ln" maxlength="16" autocapitalize="words" spellcheck="false" value="${esc(arg||'')}"></label><label>Geheimcode<input id="lc" type="password" maxlength="20" autocomplete="${nw?'new-password':'current-password'}"></label><div class="lerr" id="le"></div><div class="mbtns"><button type="submit">${nw?'✨ Konto anlegen':'▶ Einloggen'}</button></div></form>`+
   `<button class="back" data-go="${nw?'login':'new'}">${nw?'← Ich habe schon ein Konto':'Ich bin neu → Konto anlegen'}</button><p class="hint">${CLOUD.url?'Mit Name und Code kannst du auf jedem Gerät weiterspielen.':'Dein Konto wird auf diesem Gerät gespeichert.'} Merk dir deinen Code gut!</p>`}
- if(v==='main')h=`<h1>Lavaburg</h1>${acct}${coins}<div class="mbtns"><button data-go="camp">⭐ Kampagne<small>Level ${Math.min(10,SV.camp+1)} von 10</small></button><button data-go="solo">🤖 Solo<small>gegen den Computer</small></button><button data-go="local">👥 Zu zweit<small>an einem Gerät</small></button><button data-go="online">🌐 Online<small>mit Raum-Code</small></button></div><div class="mbtns sm"><button data-go="shop">🔓 Freischalten<small>${SV.t.length}/${T.length} Türme · ${SV.u.length}/${U.length} Truppen</small></button><button data-go="ach">🏅 Abzeichen<small>${Object.keys(SV.ach).length}/${ACH.length}</small></button><button data-go="rank">🏆 Rangliste<small>Wer hat die meisten Siege?</small></button><button data-go="edit">✏️ Karten-Editor<small>Bau deine eigene Karte</small></button><button data-go="tut">❓ So geht's<small>Anleitung</small></button><button data-go="set">⚙️ Einstellungen<small>Ton, Tempo, Grafik</small></button></div><p class="hint">Gewinne Spiele, dann gibt es Spielmünzen: 1 🪙 für jedes Leben, das deine Burg am Ende noch hat. Damit schaltest du neue Türme und Truppen frei. In der 1. Minute ist 🛡️ Schutzzeit (keine Angriffe). Alle 6 Minuten kommt ein 👑 Boss!<br>Turm antippen = verbessern · gedrückt halten = verkaufen · Power-ups antippen = einsammeln</p>`;
+ if(v==='main')h=`<h1>Lavaburg</h1>${acct}${coins}${SV.rs?`<div class="mbtns"><button data-go="resume">▶ Weiterspielen<small>${({solo:'Solo',endless:'Endlos',local:'Zu zweit'})[SV.rs.mode]||'Spiel'} · ${Math.floor((SV.rs.s.t||0)/60)} Min. gespielt</small></button></div>`:''}<div class="mbtns"><button data-go="camp">⭐ Kampagne<small>Level ${Math.min(10,SV.camp+1)} von 10</small></button><button data-go="solo">🤖 Solo<small>gegen den Computer</small></button><button data-go="local">👥 Zu zweit<small>an einem Gerät</small></button><button data-go="online">🌐 Online<small>mit Raum-Code</small></button></div><div class="mbtns sm"><button data-go="shop">🔓 Freischalten<small>${SV.t.length}/${T.length} Türme · ${SV.u.length}/${U.length} Truppen</small></button><button data-go="ach">🏅 Abzeichen<small>${Object.keys(SV.ach).length}/${ACH.length}</small></button><button data-go="rank">🏆 Rangliste<small>Wer hat die meisten Siege?</small></button><button data-go="edit">✏️ Karten-Editor<small>Bau deine eigene Karte</small></button><button data-go="dly">📅 Tagesaufgaben<small>${(()=>{const D=dlyCur();return D.ok.reduce((a,b)=>a+b,0)})()}/3 geschafft</small></button><button data-go="tour">🏆 Turnier<small>${TOUR?'läuft gerade':'4 oder 8 Spieler'}</small></button><button data-go="tut">❓ So geht's<small>Anleitung</small></button><button data-go="set">⚙️ Einstellungen<small>Ton, Tempo, Grafik</small></button></div><p class="hint">Gewinne Spiele, dann gibt es Spielmünzen: 1 🪙 für jedes Leben, das deine Burg am Ende noch hat. Damit schaltest du neue Türme und Truppen frei. In der 1. Minute ist 🛡️ Schutzzeit (keine Angriffe). Alle 6 Minuten kommt ein 👑 Boss!<br>Turm antippen = verbessern · gedrückt halten = verkaufen · Power-ups antippen = einsammeln</p>`;
  else if(v==='map')h=`<h1 class="sm">Wähle eine Karte</h1><div class="maps">${MAPS.map((M,i)=>`<button class="mp" data-map="${i}"><canvas class="mprev" data-mi="${i}" width="240" height="150"></canvas><b>${M.e} ${esc(M.n)}</b><small>${M.d}</small>${M.cu?`<span class="mdel" data-del="${i-BUILTIN}">${MDEL===i-BUILTIN?'Wirklich?':'🗑️'}</span>`:''}</button>`).join('')}<button class="mp" data-map="r"><div class="rnd">🎲</div><b>Zufall</b><small>Lass dich überraschen</small></button></div>${back(MAPNEXT==='host'?'online':(MAPNEXT.startsWith('bot')||MAPNEXT==='endless')?'solo':'main')}`;
  else if(v==='tut'){const k=Math.max(0,Math.min(TUT.length-1,arg|0)),st=TUT[k];h=`<h1 class="sm">${st[0]}</h1><div class="tutbig">${st[1]}</div><p>${st[2]}</p><div class="tdots">${TUT.map((_,i)=>`<i class="${i===k?'on':''}"></i>`).join('')}</div><div class="mbtns">${k>0?`<button data-tut="${k-1}">← Zurück</button>`:''}${k<TUT.length-1?`<button data-tut="${k+1}">Weiter →</button>`:`<button data-go="tutdone">Los geht's! 🚀</button>`}</div>${k<TUT.length-1?'<button class="back" data-go="tutdone">Überspringen</button>':''}`}
+ else if(v==='story'){const k=Math.max(0,Math.min(STORY.length-1,arg|0)),st=STORY[k];h=`<h1 class="sm">${st[0]}</h1><div class="tutbig">${st[1]}</div><p>${st[2]}</p><div class="tdots">${STORY.map((_,i)=>`<i class="${i===k?'on':''}"></i>`).join('')}</div><div class="mbtns">${k>0?`<button data-st="${k-1}">← Zurück</button>`:''}${k<STORY.length-1?`<button data-st="${k+1}">Weiter →</button>`:`<button data-go="stodone">Zur Kampagne ⭐</button>`}</div>${k<STORY.length-1?'<button class="back" data-go="stodone">Überspringen</button>':''}`}
+ else if(v==='dly'){const L=dlyList(),D=dlyCur();h=`<h1 class="sm">📅 Tagesaufgaben</h1><p class="hint">Jeden Tag gibt es 3 neue Aufgaben. Jede bringt 20 🪙.</p><div class="dly">${L.map((q,i)=>`<div class="dq ${D.ok[i]?'ok':''}"><b>${D.ok[i]?'✅':q.e}</b><div>${q.t}<i><u style="width:${Math.round(100*Math.min(1,D.p[i]/q.n))}%"></u></i></div><small>${D.ok[i]?'+20 🪙 ✔':D.p[i]+' / '+q.n}</small></div>`).join('')}</div><p class="hint">Morgen gibt es neue Aufgaben!</p>${back()}`}
+ else if(v==='tour')h=tourHtml();
  else if(v==='ach')h=`<h1 class="sm">🏅 Abzeichen</h1><p class="hint">Jedes Abzeichen bringt 10 🪙 · ${Object.keys(SV.ach).length} von ${ACH.length} geschafft</p><div class="achg">${ACH.map(a=>`<div class="ac ${SV.ach[a[0]]?'got':''}"><b>${SV.ach[a[0]]?a[1]:'🔒'}</b><u>${a[2]}</u><small>${a[3]}</small></div>`).join('')}</div>${back()}`;
- else if(v==='camp')h=`<h1 class="sm">⭐ Kampagne</h1><p class="hint">Besiege den Computer Level für Level. Es wird immer schwerer! Für jedes neue Level gibt es Bonus-Münzen.</p><div class="campg">${CAMP.map((c,i)=>{const done=SV.camp>i,open=SV.camp>=i;return `<button class="cl ${done?'done':''} ${open?'':'lk'}" ${open?`data-camp="${i}"`:''}><b>${done?'⭐':open?i+1:'🔒'}</b>Level ${i+1}<small>${MAPS[c.map].e} ${MAPS[c.map].n}</small><small>${c.t}</small></button>`}).join('')}</div>${back()}`;
+ else if(v==='camp')h=`<h1 class="sm">⭐ Kampagne</h1><p class="hint">Besiege den Robo-Ritter Level für Level. Es wird immer schwerer! Für jedes neue Level gibt es Bonus-Münzen. <button class="back" data-go="story">📖 Geschichte</button></p><div class="campg">${CAMP.map((c,i)=>{const done=SV.camp>i,open=SV.camp>=i;return `<button class="cl ${done?'done':''} ${open?'':'lk'}" ${open?`data-camp="${i}"`:''}><b>${done?'⭐':open?i+1:'🔒'}</b>Level ${i+1}<small>${MAPS[c.map].e} ${MAPS[c.map].n}</small><small>${c.t}</small></button>`}).join('')}</div>${back()}`;
  else if(v==='edit')h=`<h1 class="sm">✏️ Karten-Editor</h1><p class="hint">Tippe links Punkte für den Weg – von der Brücke ⬤ bis zur Burg. Die rechte Seite wird automatisch gespiegelt.</p><canvas id="edc" width="1280" height="800"></canvas><div class="edrow"><input id="edn" maxlength="16" placeholder="Name der Karte" value="${esc(ED.n)}"><span class="sw">${THEMES.map((t,i)=>`<i data-th="${i}" class="${ED.ti===i?'on':''}" style="background:${t.c}" title="${t.n}"></i>`).join('')}</span><button class="back" data-ed="undo">↩️ Zurück</button><button class="back" data-ed="clear">🗑️ Neu</button><button class="back" data-go="main">Abbrechen</button><button class="edsave" data-ed="save">💾 Speichern</button></div>`;
  else if(v==='set'){const opt=(k,v,l)=>`<button class="${SET[k]===v?'on':''}" data-sv="${k}:${v}">${l}</button>`;
   h=`<h1 class="sm">⚙️ Einstellungen</h1><div class="setg">
@@ -730,34 +791,39 @@ function showMenu(v='main',arg){const m=document.getElementById('menu');m.style.
 <div><b>🌦️ Wetter</b><span>${opt('wx',1,'An')}${opt('wx',0,'Aus')}</span></div>
 <div><b>🌙 Tag und Nacht</b><span>${opt('dn',1,'An')}${opt('dn',0,'Aus')}</span></div>
 <div><b>✨ Grafik</b><small>„Schnell“ hilft bei alten Geräten gegen Ruckeln</small><span>${opt('gfx','auto','Automatisch')}${opt('gfx','nice','Schön')}${opt('gfx','fast','Schnell')}</span></div>
-<div><b>🌍 Sprache</b><span><button class="on">Deutsch</button></span></div></div>${back()}`}
- else if(v==='rank')h=`<h1 class="sm">🏆 Rangliste</h1><p class="hint">${CLOUD.url?'Die besten Spieler auf allen Geräten':'Die Spieler auf diesem Gerät'}</p><div id="rk" class="rk">Lädt …</div>${back()}`;
+<div><b>🌍 Sprache</b><span><button class="on">Deutsch</button></span></div>
+<div><b>📲 Als App</b><small>${IS_APP?'Lavaburg läuft schon als App ✔':INSTALL?'Mit Symbol auf dem Startbildschirm, geht auch ohne Internet':CAN_SW?(/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document?'Tippe in Safari auf Teilen ⬆️ und dann auf „Zum Home-Bildschirm“':'Im Browser-Menü „App installieren“ oder „Zum Startbildschirm“ wählen'):'Geht nur auf der Lavaburg-Webseite'}</small><span>${INSTALL&&!IS_APP?'<button data-go="install">Installieren</button>':''}</span></div></div>${back()}`}
+ else if(v==='rank')h=`<h1 class="sm">🏆 Rangliste</h1><p class="hint">${CLOUD.url?'Die besten Spieler auf allen Geräten':'Die Spieler auf diesem Gerät'}</p><div class="tabs"><button data-rk="s" class="${RKS==='siege'?'on':''}">🏆 Meiste Siege</button><button data-rk="r" class="${RKS==='rekord'?'on':''}">🌊 Endlos-Rekord</button></div><div id="rk" class="rk">Lädt …</div>${back()}`;
  else if(v==='solo')h=`<h1>Solo</h1><p>Wie stark soll der Computer sein?</p><div class="mbtns"><button data-go="bot0">🐣 Sehr leicht</button><button data-go="bot1">😊 Leicht</button><button data-go="bot2">😐 Mittel</button><button data-go="bot3">😈 Schwer</button><button data-go="bot4">💀 Extrem<small>baut auch Meister-Türme</small></button></div><div class="mbtns sm"><button data-go="endless">🌊 Endlos-Modus<small>Rekord: ${SV.hs||0} Wellen</small></button></div>${back()}`;
- else if(v==='online')h=`<h1>Online</h1><p>Ihr braucht beide Internet. Einer tippt auf „Spiel erstellen“ und sagt dem anderen den Code. Der andere tippt auf „Spiel beitreten“ und gibt den Code ein.</p><div class="mbtns"><button data-go="host">🏠 Spiel erstellen</button><button data-go="join">🔑 Spiel beitreten</button></div>${back()}`;
+ else if(v==='online')h=`<h1>Online</h1><p>Ihr braucht beide Internet. Einer tippt auf „Spiel erstellen“ und sagt dem anderen den Code. Der andere tippt auf „Spiel beitreten“ und gibt den Code ein.</p><div class="mbtns"><button data-go="host">🏠 Spiel erstellen</button><button data-go="join">🔑 Spiel beitreten</button><button data-go="watch">👀 Zuschauen<small>mit dem Code von einem Spiel</small></button><button data-go="friends">👫 Freunde<small>einladen und Anfragen</small></button></div>${back()}`;
+ else if(v==='friends')h=`<h1 class="sm">👫 Freunde</h1>${CLOUD.url?`<p class="hint">Schreib den Spielernamen von deinem Freund. Er muss deine Anfrage annehmen. Danach kannst du ihn zu Online-Spielen einladen.</p><div class="edrow"><input id="fn" maxlength="16" placeholder="Name von deinem Freund"><button class="edsave" data-fa="1">➕ Anfrage schicken</button></div><div id="fl" class="rk">Lädt …</div>`:`<p>Freunde und Einladungen funktionieren nur mit <b>Online-Konten</b>, damit dein Freund dich auf seinem Gerät findet.</p><p class="hint">Die Online-Konten muss ein Erwachsener einmal einrichten (Supabase). Danach geht es hier sofort los!</p>`}${back('online')}`;
+ else if(v==='watchwait')h=`<h1 class="sm">👀 Zuschauen</h1><p>Du bist verbunden! Sobald das Spiel losgeht, siehst du alles live. Du kannst nur zuschauen, nicht mitspielen.</p><button class="back" data-go="cancel">Abbrechen</button>`;
  else if(v==='noonline')h=`<h1 class="sm">Online geht hier noch nicht</h1><p>Diese Version läuft innerhalb von Claude. Dort darf das Spiel keine direkte Verbindung zu einem anderen Gerät aufbauen. Für Online braucht Lavaburg eine eigene Webadresse, zum Beispiel bei GitHub Pages. Solo und Zu zweit funktionieren hier ganz normal!</p>${back('online')}`;
- else if(v==='host')h=`<h1>Spiel erstellt</h1><p>Sag deinem Mitspieler diesen Code:</p><div class="code">${arg}</div><p id="nst">Verbinde mit dem Online-Dienst …</p><button class="back" data-go="cancel">Abbrechen</button>`;
- else if(v==='join')h=`<h1>Spiel beitreten</h1><p>Tippe den Code von deinem Mitspieler ein:</p><div class="code">${(JOIN+'·····').slice(0,5)}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><p id="nst">${arg||''}</p><button class="back" data-go="cancel">Abbrechen</button>`;
+ else if(v==='host')h=`<h1>Spiel erstellt</h1><p>Sag deinem Mitspieler diesen Code:</p><div class="code">${arg}</div><p id="nst">Verbinde mit dem Online-Dienst …</p>${CLOUD.url&&ACC?'<div id="hinv" class="hint"></div>':''}<button class="back" data-go="cancel">Abbrechen</button>`;
+ else if(v==='join')h=`<h1>${WATCHJ?'👀 Zuschauen':'Spiel beitreten'}</h1><p>${WATCHJ?'Tippe den Code von dem Spiel ein, bei dem du zuschauen willst:':'Tippe den Code von deinem Mitspieler ein:'}</p><div class="code">${(JOIN+'·····').slice(0,5)}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><p id="nst">${arg||''}</p><button class="back" data-go="cancel">Abbrechen</button>`;
+ else if(v==='shop'&&SHOP.tab==='s'){h=`<h1 class="sm">Freischalten</h1>${coins}<div class="tabs"><button data-tab="t">🏰 Türme ${SV.t.length}/${T.length}</button><button data-tab="u">⚔️ Truppen ${SV.u.length}/${U.length}</button><button data-tab="s" class="on">🎨 Farben ${SV.sko.length}/${SKINS.length}</button></div><p class="hint">Deine Farbe für Burg, Fahnen und Truppen. Tippe eine freie Farbe an, um sie zu nehmen.</p><div class="sg">`+SKINS.map((o,i)=>{const ok=SV.sko.includes(i),sel=SV.sk===i,pend=SHOP.pend==='s'+i;return `<div class="si ${ok?'own':''} ${sel||pend?'pend':''} ${!ok&&SV.coins<o.cost?'poor':''}" data-i="${i}"><b><span class="sw0" style="background:${o.c}"></span></b>${o.n}<i>${sel?'✔ deine Farbe':ok?'antippen = nehmen':pend?'Nochmal tippen = kaufen':o.cost+' 🪙'}</i></div>`}).join('')+`</div>${back()}`}
  else if(v==='shop'){const A=SHOP.tab==='t'?T:U,own=SHOP.tab==='t'?SV.t:SV.u;
-  h=`<h1 class="sm">Freischalten</h1>${coins}<div class="tabs"><button data-tab="t" class="${SHOP.tab==='t'?'on':''}">🏰 Türme ${SV.t.length}/${T.length}</button><button data-tab="u" class="${SHOP.tab==='u'?'on':''}">⚔️ Truppen ${SV.u.length}/${U.length}</button></div><div class="sg">`+
+  h=`<h1 class="sm">Freischalten</h1>${coins}<div class="tabs"><button data-tab="t" class="${SHOP.tab==='t'?'on':''}">🏰 Türme ${SV.t.length}/${T.length}</button><button data-tab="u" class="${SHOP.tab==='u'?'on':''}">⚔️ Truppen ${SV.u.length}/${U.length}</button><button data-tab="s">🎨 Farben ${SV.sko.length}/${SKINS.length}</button></div><div class="sg">`+
   A.map((o,i)=>{const ok=own.includes(i),key=SHOP.tab+i,pend=SHOP.pend===key;return `<div class="si ${ok?'own':''} ${pend?'pend':''} ${!ok&&SV.coins<price(o)?'poor':''}" data-i="${i}">${o.nu?'<em>NEU</em>':''}<b>${o.e}</b>${o.n}<s>${TAG[o.n]||''}</s><i>${ok?'✔ frei':pend?'Nochmal tippen = kaufen':price(o)+' 🪙'}</i></div>`}).join('')+`</div>${back()}`}
- m.innerHTML=h;if(v==='map')m.querySelectorAll('.mprev').forEach(drawPrev);if(v==='edit')edInit();if(v==='rank')loadRank();const f=document.getElementById('lf');if(f){const n=document.getElementById('ln'),c=document.getElementById('lc');(n.value?c:n).focus({preventScroll:true});
+ m.innerHTML=h;if(v==='friends'&&CLOUD.url)friendsLoad();if(v==='host'&&CLOUD.url&&ACC)hostInvites(arg);if(v==='map')m.querySelectorAll('.mprev').forEach(drawPrev);if(v==='edit')edInit();if(v==='rank')loadRank();const f=document.getElementById('lf');if(f){const n=document.getElementById('ln'),c=document.getElementById('lc');(n.value?c:n).focus({preventScroll:true});
   f.onsubmit=async e=>{e.preventDefault();const le=document.getElementById('le');le.textContent='Moment …';const err=await(v==='new'?accCreate:accLogin)(n.value,c.value);
    if(err){le.textContent=err;c.value='';c.focus()}else{showMenu(SV.tut?'main':'tut',0);toast('Hallo '+ACC.name+'! 👋')}}}}
 function drawPrev(cv){const M=MAPS[+cv.dataset.mi],g=cv.getContext('2d'),k=cv.width/1280;g.fillStyle=M.th?M.th.c:'#7a2a10';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#0008';g.fillRect(0,0,cv.width,cv.height);
  g.fillStyle='#ff6a1a';g.fillRect(616*k,0,48*k,cv.height);g.lineCap=g.lineJoin='round';
  for(const P of[M.p,M.p.map(([x,y])=>[1280-x,y])]){g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x*k,y*k):g.moveTo(x*k,y*k));g.strokeStyle='#1a0705';g.lineWidth=13;g.stroke();g.strokeStyle='#d8c0a0';g.lineWidth=8;g.stroke()}
  for(const[x,c]of[[58,'#4aa8ff'],[1222,'#ff5a5a']]){g.fillStyle=c;g.fillRect(x*k-9,330*k-10,18,20);g.strokeStyle='#1a0705';g.lineWidth=2;g.strokeRect(x*k-9,330*k-10,18,20)}}
+let RKS='siege';
 async function loadRank(){let list=[],err='';
- if(CLOUD.url){try{list=(await rpc('lb_rangliste',{}))||[]}catch(e){err='Keine Verbindung zum Internet. Hier siehst du nur dieses Gerät.'}}
- if(!CLOUD.url||err)list=Object.values(accAll()).map(a=>({name:a.name,siege:(a.save&&a.save.wins)||0,muenzen:(a.save&&a.save.earned)||0}));
- list.sort((a,b)=>b.siege-a.siege||b.muenzen-a.muenzen);list=list.slice(0,20);const el=document.getElementById('rk');if(!el)return;
- el.innerHTML=(err?`<p class="hint">${err}</p>`:'')+(list.length?`<table><tr><th>Platz</th><th>Name</th><th>Siege</th><th>🪙 gesammelt</th></tr>${list.map((r,i)=>`<tr class="${ACC&&nkey(r.name)===ACC.k?'me':''}"><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${esc(r.name)}</td><td>${r.siege|0}</td><td>${r.muenzen|0}</td></tr>`).join('')}</table>`:'<p>Noch niemand da. Gewinne ein Spiel!</p>')}
+ if(CLOUD.url){try{list=(await rpc('lb_rangliste',{p_sort:RKS}))||[]}catch(e){err='Keine Verbindung zum Internet. Hier siehst du nur dieses Gerät.'}}
+ if(!CLOUD.url||err)list=Object.values(accAll()).map(a=>({name:a.name,siege:(a.save&&a.save.wins)||0,muenzen:(a.save&&a.save.earned)||0,rekord:(a.save&&a.save.hs)||0}));
+ list.sort((a,b)=>RKS==='rekord'?(b.rekord|0)-(a.rekord|0)||b.siege-a.siege:b.siege-a.siege||b.muenzen-a.muenzen);list=list.slice(0,20);const el=document.getElementById('rk');if(!el)return;
+ el.innerHTML=(err?`<p class="hint">${err}</p>`:'')+(list.length?`<table><tr><th>Platz</th><th>Name</th><th>Siege</th><th>🪙 gesammelt</th><th>🌊 Rekord</th></tr>${list.map((r,i)=>`<tr class="${ACC&&nkey(r.name)===ACC.k?'me':''}"><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${esc(r.name)}</td><td>${r.siege|0}</td><td>${r.muenzen|0}</td><td>${r.rekord|0}</td></tr>`).join('')}</table>`:'<p>Noch niemand da. Gewinne ein Spiel!</p>')}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 let MDEL=-1;
 function goMap(i){MAPSEL=i==='r'?Math.floor(Math.random()*MAPS.length):+i;BOT=null;const g=MAPNEXT;
  if(g==='endless'){MODE='endless';ME=0;BOT=null;openDraft()}else if(g==='local'){MODE='local';ME=0;BOT=null;openDraft()}else if(g.startsWith('bot')){MODE='solo';ME=0;BOT={lvl:+g[3],t:2};openDraft()}else if(g==='host')netHost()}
 document.getElementById('menu').addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.set;if(!k)return;SET[k]=Math.max(0,Math.min(1,e.target.value/100));setSave();if(k==='vs')sfx('click')});
-document.getElementById('menu').addEventListener('click',e=>{const b=e.target.closest('[data-sv],[data-go],[data-k],[data-tab],[data-name],[data-del],[data-map],[data-tut],[data-camp],[data-ed],[data-th],.si');if(!b)return;sfx('click');
+document.getElementById('menu').addEventListener('click',e=>{const b=e.target.closest('[data-sv],[data-go],[data-k],[data-tab],[data-name],[data-del],[data-map],[data-tut],[data-st],[data-fa],[data-fok],[data-fdel],[data-inv],[data-rk],[data-camp],[data-tn],[data-c],[data-ed],[data-th],.si');if(!b)return;sfx('click');
  if(b.dataset.del!==undefined){e.stopPropagation();const d=+b.dataset.del;if(MDEL!==d){MDEL=d;showMenu('map');return}MDEL=-1;SV.maps.splice(d,1);loadCustomMaps();store();showMenu('map');toast('Karte gelöscht');return}
  if(b.dataset.map!==undefined){MDEL=-1;goMap(b.dataset.map);return}
  if(b.dataset.tut!==undefined){showMenu('tut',+b.dataset.tut);return}
@@ -765,27 +831,89 @@ document.getElementById('menu').addEventListener('click',e=>{const b=e.target.cl
  if(b.dataset.th!==undefined){ED.ti=+b.dataset.th;ED.n=document.getElementById('edn').value;showMenu('edit');return}
  if(b.dataset.ed!==undefined){edCmd(b.dataset.ed);return}
  if(b.dataset.sv!==undefined){const[k,v]=b.dataset.sv.split(':');const old=SET[k];SET[k]=k==='gfx'?v:+v;setSave();if(k==='gfx'){LOWFX=v==='fast'?1:0;FPS.done=v!=='auto'?1:0;if((v==='fast')!==(old==='fast'))toast('Die Bildschärfe ändert sich beim nächsten Neuladen der Seite.')}showMenu('set');return}
+ if(b.dataset.tn!==undefined){TOURN=+b.dataset.tn===8?8:4;showMenu('tour');return}
+ if(b.dataset.go==='tour'){showMenu('tour');return}if(b.dataset.go==='tourgo'){tourStart();return}if(b.dataset.go==='tourplay'){tourPlay();return}if(b.dataset.go==='tourend'){TOUR=null;showMenu('tour');return}
+ if(b.dataset.go==='resume'){resumeGame();return}
+ if(b.dataset.go==='install'){if(INSTALL){INSTALL.prompt();INSTALL.userChoice.then(()=>{INSTALL=null;showMenu('set')}).catch(()=>{})}return}
+ if(b.dataset.go==='friends'){showMenu('friends');return}
+ if(b.dataset.fa!==undefined){friendAdd();return}if(b.dataset.fok!==undefined){friendOk(b.dataset.fok);return}if(b.dataset.fdel!==undefined){friendDel(b.dataset.fdel);return}if(b.dataset.inv!==undefined){friendInvite(b.dataset.inv,b);return}
+ if(b.dataset.rk!==undefined){RKS=b.dataset.rk==='r'?'rekord':'siege';showMenu('rank');return}
  if(b.dataset.go==='snd'){SND.on=!SND.on;try{localStorage.setItem('lavaburg.ton',SND.on?'1':'0')}catch(_){}showMenu('main');return}
  if(b.dataset.go==='mus'){SND.mus=!SND.mus;try{localStorage.setItem('lavaburg.musik',SND.mus?'1':'0')}catch(_){}showMenu('main');return}
  if(b.dataset.go==='tutdone'){SV.tut=1;store();showMenu('main');return}
- if(b.dataset.go==='tut'||b.dataset.go==='ach'||b.dataset.go==='camp'){showMenu(b.dataset.go,0);return}
+ if(b.dataset.go==='camp'&&!SV.sto){showMenu('story',0);return}
+ if(b.dataset.st!==undefined){showMenu('story',+b.dataset.st);return}
+ if(b.dataset.go==='stodone'){SV.sto=1;store();showMenu('camp');return}
+ if(b.dataset.go==='tut'||b.dataset.go==='ach'||b.dataset.go==='camp'||b.dataset.go==='dly'||b.dataset.go==='story'){showMenu(b.dataset.go,0);return}
  if(b.dataset.go==='edit'){ED={pts:[],n:'',ti:0};showMenu('edit');return}
  if(b.dataset.name!==undefined){showMenu('login',b.dataset.name);return}
  if(b.dataset.go==='logout'){accLogout();showMenu('login');return}
  if(b.dataset.go==='login'||b.dataset.go==='new'){showMenu(b.dataset.go);return}
  if(b.dataset.tab){SHOP.tab=b.dataset.tab;SHOP.pend=null;showMenu('shop');return}
+ if(b.classList.contains('si')&&SHOP.tab==='s'){const i=+b.dataset.i,o=SKINS[i];if(!o)return;if(SV.sko.includes(i)){SV.sk=i;store();SHOP.pend=null;showMenu('shop');toast('🎨 Deine Farbe: '+o.n);return}
+  if(SV.coins<o.cost){SHOP.pend=null;showMenu('shop');toast('Dafür brauchst du '+o.cost+' 🪙 – du hast '+SV.coins+' 🪙');return}if(SHOP.pend!=='s'+i){SHOP.pend='s'+i;showMenu('shop');return}
+  SV.coins-=o.cost;SV.sko.push(i);SV.sk=i;store();sfx('coin');SHOP.pend=null;showMenu('shop');toast('🎨 '+o.n+' gehört jetzt dir! 🎉');return}
  if(b.classList.contains('si')){const i=+b.dataset.i,A=SHOP.tab==='t'?T:U,own=SHOP.tab==='t'?SV.t:SV.u,key=SHOP.tab+i;if(own.includes(i))return;const pr=price(A[i]);
   if(SV.coins<pr){SHOP.pend=null;showMenu('shop');toast('Dafür brauchst du '+pr+' 🪙 – du hast '+SV.coins+' 🪙');return}
   if(SHOP.pend!==key){SHOP.pend=key;showMenu('shop');return}
   SV.coins-=pr;own.push(i);store();sfx('coin');achCheck();SHOP.pend=null;showMenu('shop');toast(A[i].e+' '+A[i].n+' ist jetzt frei! 🎉');return}
- if(b.dataset.k!==undefined){const k=b.dataset.k;if(k==='⌫')JOIN=JOIN.slice(0,-1);else if(k==='OK'){if(JOIN.length===5){netJoin(JOIN);return}}else if(JOIN.length<5)JOIN+=k;showMenu('join');return}
+ if(b.dataset.k!==undefined){const k=b.dataset.k;if(k==='⌫')JOIN=JOIN.slice(0,-1);else if(k==='OK'){if(JOIN.length===5){netJoin(JOIN,WATCHJ);return}}else if(JOIN.length<5)JOIN+=k;showMenu('join');return}
  const g=b.dataset.go;
  if(g==='main'||g==='online'||g==='solo'||g==='shop'||g==='set'){SHOP.pend=null;showMenu(g)}
  else if(g==='local'||g.startsWith('bot')||g==='host'||g==='endless'){MAPNEXT=g;showMenu('map')}
  else if(g==='rank')showMenu('rank');
- else if(g==='join'){if(!onlineOK()){showMenu('noonline');return}JOIN='';showMenu('join')}
+ else if(g==='join'||g==='watch'){if(!onlineOK()){showMenu('noonline');return}WATCHJ=g==='watch';JOIN='';showMenu('join')}
  else if(g==='cancel'){netClose();showMenu('online')}});
 
+// ===================== Automatisch speichern und später weiterspielen =====================
+// Alle 10 Sekunden wird das laufende Spiel ins Konto gespeichert (mit Online-Konten auch für andere Geräte).
+function snapSave(quiet){if(!S||!S.started||S.over||MODE==='online'||!ACC||(TOUR&&TOUR.cur))return;const M=MAPS[MAPI];
+ SV.rs={v:1,at:Date.now(),mode:MODE,bot:BOT?{lvl:BOT.lvl,camp:BOT.camp,inc:BOT.inc,gold:BOT.gold}:null,pk:PK.map(k=>({t:k.t,u:k.u,sk:k.sk})),map:MAPI,md:M&&M.cu?{n:M.n,p:M.p,ti:M.ti}:null,
+  s:{lives:S.lives,gold:S.gold.map(Math.floor),inc:S.inc,t:r1(S.t),prot:S.prot||0,bossT:r1(Math.min(S.bossT,1e6)),bossN:S.bossN,puT:r1(S.puT),wave:S.wave||0,waveT:r1(S.waveT||0),wq:(S.wq||[]).slice(0,60)},
+  tw:S.towers.map(t=>({x:t.x,y:t.y,k:t.k,p:t.p,lv:t.lv,dmg:r1(t.dmg),range:Math.round(t.range),rate:Math.round(t.rate*1000)/1000,hp:Math.round(t.hp),mhp:Math.round(t.mhp),paid:t.paid,m:t.master?1:0})),
+  en:S.en.filter(e=>!e.dead).slice(0,80).map(e=>({ui:e.ui,d:Math.round(e.d),s:e.s,hp:Math.round(e.hp),mhp:Math.round(e.mhp),b:e.boss?1:0,bn:e.bn||'',r:e.r,sp:r1(e.sp),dmg:e.dmg,bo:e.bounty,mi:e.mini?1:0,rb:e.reborn?1:0,ad:r1(e.ad)}))};
+ store()}
+setInterval(()=>snapSave(),10000);document.addEventListener('visibilitychange',()=>{if(document.hidden)snapSave()});
+const num=(v,d=0)=>typeof v==='number'&&isFinite(v)?v:d;
+function applyResume(o){const s=o.s;S.lives=s.lives.map(v=>num(v,20));S.gold=s.gold.map(v=>num(v));S.inc=s.inc.map(v=>num(v,10));S.t=num(s.t);S.prot=s.prot?1:0;S.bossT=num(s.bossT,360);S.bossN=num(s.bossN);S.puT=num(s.puT,10);
+ if(MODE==='endless'){S.wave=num(s.wave);S.waveT=num(s.waveT,10);S.wq=(s.wq||[]).filter(i=>U[i]&&!U[i].megab);S.bossT=1e9}
+ for(const q of o.tw)if(T[q.k]&&(q.p===0||q.p===1))S.towers.push({x:num(q.x),y:num(q.y),k:q.k,p:q.p,lv:Math.max(1,Math.min(4,q.lv|0)),dmg:num(q.dmg,1),range:num(q.range,100),rate:Math.max(.1,num(q.rate,1)),cd:0,ang:q.p?PI:0,rec:0,build:1,paid:num(q.paid),hp:num(q.hp,150),mhp:num(q.mhp,150),master:q.m?1:0});
+ for(const q of o.en)if(U[q.ui]&&(q.s===0||q.s===1)){const e=spawn(q.s,q.ui,Math.max(0,num(q.d)));Object.assign(e,{hp:num(q.hp,1),mhp:num(q.mhp,1),r:num(q.r,e.r),sp:num(q.sp,e.sp),dmg:num(q.dmg,1),bounty:num(q.bo),ad:num(q.ad,e.ad)});if(q.b){e.boss=1;e.bn=String(q.bn||'Boss').slice(0,40)}if(q.mi)e.mini=1;if(q.rb)e.reborn=1}
+ build();ui();bigMsg('▶ Weiter geht\'s!','#7dff4a')}
+function resumeGame(){const o=SV.rs;if(!o)return;MODE=['solo','endless','local'].includes(o.mode)?o.mode:'solo';ME=0;BOT=o.bot?{lvl:Math.max(0,Math.min(4,o.bot.lvl|0)),t:2,camp:Number.isInteger(o.bot.camp)?o.bot.camp:undefined,inc:o.bot.inc,gold:o.bot.gold}:null;if(MODE==='solo'&&!BOT)BOT={lvl:1,t:2};
+ let mi=o.map|0;if(o.md&&Array.isArray(o.md.p)){const j=MAPS.findIndex(M=>M.cu&&M.n===o.md.n&&JSON.stringify(M.p)===JSON.stringify(o.md.p));if(j>=0)mi=j;else{MAPS.push(mkCustom(o.md));mi=MAPS.length-1}}else if(mi<0||mi>=BUILTIN)mi=0;
+ const pk=o.pk.map(k=>({t:(k.t||[]).filter(i=>T[i]).slice(0,5),u:(k.u||[]).filter(i=>U[i]).slice(0,5),sk:k.sk}));menuHide();SV.rs=null;store();startGame(pk,mi,o)}
+// ===================== Turnier: 4 oder 8 Spieler an einem Gerät =====================
+let TOURN=4;
+function tourStart(){const n=[];for(let i=0;i<TOURN;i++){const el=document.getElementById('tn'+i);let v=el?el.value.replace(/[<>]/g,'').trim().slice(0,12):'';n.push(v||'Spieler '+(i+1))}
+ const ord=n.map((_,i)=>i).sort(()=>Math.random()-.5),r0=[];for(let i=0;i<ord.length;i+=2)r0.push({m:[ord[i],ord[i+1]],w:-1});TOUR={n,r:[r0],cur:null,champ:-1};showMenu('tour')}
+function tourNext(){if(!TOUR)return null;const R0=TOUR.r[TOUR.r.length-1];const m=R0.find(x=>x.w<0);return m||null}
+function tourPlay(){const m=tourNext();if(!m)return;TOUR.cur=m;MODE='local';ME=0;BOT=null;MAPSEL=Math.floor(Math.random()*BUILTIN);menuHide();openDraft();toast('🏆 '+TOUR.n[m.m[0]]+' gegen '+TOUR.n[m.m[1]])}
+function tourResult(w){const m=TOUR.cur,win=m.m[w];m.w=win;TOUR.cur=null;const L=Math.max(0,Math.floor(S.lives[w]));if(L>0){SV.coins+=L;SV.earned=(SV.earned||0)+L;store()}sfx('win');
+ const R0=TOUR.r[TOUR.r.length-1];if(R0.every(x=>x.w>=0)){if(R0.length===1)TOUR.champ=win;else{const nr=[];for(let i=0;i<R0.length;i+=2)nr.push({m:[R0[i].w,R0[i+1].w],w:-1});TOUR.r.push(nr)}}
+ showOv(esc(TOUR.n[win])+' gewinnt! 🏆',TOUR.champ>=0?'🎉 Und damit ist '+esc(TOUR.n[win])+' der Turnier-Sieger!':'Weiter geht es mit dem nächsten Spiel.',[['Zum Turnier ▶',()=>{ov(null);if(S)S.started=false;showMenu('tour')}]])}
+function tourHtml(){if(!TOUR)return `<h1 class="sm">🏆 Turnier</h1><p class="hint">Mehrere Spieler an einem Gerät. Es spielen immer zwei gegeneinander, der Sieger kommt weiter.</p><div class="mbtns sm tcnt"><button data-tn="4" class="${TOURN===4?'on':''}">4 Spieler</button><button data-tn="8" class="${TOURN===8?'on':''}">8 Spieler</button></div><div class="tnames">${Array.from({length:TOURN},(_,i)=>`<input id="tn${i}" maxlength="12" placeholder="Spieler ${i+1}">`).join('')}</div><div class="mbtns"><button data-go="tourgo">🏁 Turnier starten</button></div><button class="back" data-go="main">← Zurück</button>`;
+ const nx=tourNext(),N=i=>esc(TOUR.n[i]),names=['Runde 1','Runde 2','Finale'];const rounds=TOUR.r.map((R0,ri)=>`<div class="tround"><b>${TOUR.r.length-1===ri&&R0.length===1?'Finale':(TOURN===8&&ri===1?'Halbfinale':TOURN===4&&ri===0?'Halbfinale':names[ri]||'Runde')}</b>${R0.map(m=>`<div class="tm ${m===nx?'next':''}">${m.m.map(i=>`<div class="${m.w<0?'':m.w===i?'w':'l'}">${m.w===i?'🏆 ':''}${N(i)}</div>`).join('')}</div>`).join('')}</div>`).join('');
+ return `<h1 class="sm">🏆 Turnier</h1>${TOUR.champ>=0?`<p style="font-size:44px">🎉 Sieger: <b style="color:#ffd23a">${N(TOUR.champ)}</b> 🎉</p>`:''}<div class="tour">${rounds}</div><div class="mbtns">${nx?`<button data-go="tourplay">▶ ${N(nx.m[0])} gegen ${N(nx.m[1])}</button>`:''}</div><button class="back" data-go="tourend">${TOUR.champ>=0?'Neues Turnier':'Turnier abbrechen'}</button> <button class="back" data-go="main">← Zurück</button>`}
+// ===================== Freunde und Einladungen (nur mit Online-Konten) =====================
+const FST={freund:'Freund ✔',anfrage:'möchte dein Freund sein',wartet:'wartet auf Antwort …'};
+const fArgs=o=>Object.assign({p_name:ACC.k,p_hash:ACC.h},o||{});
+async function friendsLoad(){const el=document.getElementById('fl');if(!el||!ACC)return;let L;try{L=(await rpc('lb_freunde',fArgs()))||[]}catch(e){el.innerHTML='<p class="hint">Keine Verbindung zum Internet.</p>';return}
+ el.innerHTML=L.length?`<table>${L.map(f=>`<tr><td>👤 ${esc(f.name)}</td><td>${FST[f.status]||''}</td><td>${f.status==='anfrage'?`<button class="back" data-fok="${esc(f.name)}">✔ Annehmen</button>`:''}<button class="back" data-fdel="${esc(f.name)}">${f.status==='anfrage'?'✖ Nein':'🗑️'}</button></td></tr>`).join('')}</table>`:'<p>Noch keine Freunde. Schick jemandem eine Anfrage!</p>'}
+async function friendAdd(){const n=document.getElementById('fn');if(!n||!ACC)return;const v=n.value.trim();if(!nameOK(v)){toast('Der Name braucht 2 bis 16 Buchstaben oder Zahlen.');return}
+ try{const r=await rpc('lb_freund_add',fArgs({p_freund:v}));toast(({ok:'📨 Anfrage geschickt!',angenommen:'🎉 Ihr seid jetzt Freunde!',unbekannt:'Diesen Spieler gibt es nicht.',voll:'Du hast schon sehr viele Freunde.',fehler:'Das hat nicht geklappt.'})[r]||'Das hat nicht geklappt.');n.value=''}catch(e){toast('Keine Verbindung zum Internet.')}friendsLoad()}
+async function friendOk(n){try{await rpc('lb_freund_add',fArgs({p_freund:n}));toast('🎉 Ihr seid jetzt Freunde!')}catch(e){toast('Keine Verbindung zum Internet.')}friendsLoad()}
+async function friendDel(n){try{await rpc('lb_freund_weg',fArgs({p_freund:n}))}catch(e){toast('Keine Verbindung zum Internet.')}friendsLoad()}
+async function hostInvites(code){const el=document.getElementById('hinv');if(!el)return;let L=[];try{L=((await rpc('lb_freunde',fArgs()))||[]).filter(f=>f.status==='freund')}catch(e){return}
+ if(!L.length||!document.getElementById('hinv'))return;el.dataset.code=code;el.innerHTML='Oder lade einen Freund ein: '+L.map(f=>`<button class="back" data-inv="${esc(f.name)}">📨 ${esc(f.name)}</button>`).join(' ')}
+async function friendInvite(n,b){const el=document.getElementById('hinv');const code=el&&el.dataset.code;if(!code)return;try{const ok=await rpc('lb_einladen',fArgs({p_freund:n,p_code:code}));if(ok){b.textContent='✔ '+n+' eingeladen';b.disabled=true}else toast('Das hat nicht geklappt.')}catch(e){toast('Keine Verbindung zum Internet.')}}
+// Alle 15 Sekunden schauen, ob ein Freund mich eingeladen hat (nur im Menü)
+const INVSEEN={};const invEl=document.createElement('div');invEl.id='invite';document.getElementById('app').appendChild(invEl);
+invEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;invEl.style.display='none';if(b.dataset.j){JOIN=b.dataset.j;WATCHJ=false;showMenu('join');netJoin(JOIN,false)}});
+async function invPoll(){if(!CLOUD.url||!ACC||NET||(S&&S.started&&!S.over)||document.getElementById('menu').style.display==='none')return;let L;try{L=(await rpc('lb_einladungen',fArgs()))||[]}catch(e){return}
+ const f=L.find(x=>/^[0-9]{5}$/.test(x.code)&&!INVSEEN[x.von+x.code]);if(!f)return;INVSEEN[f.von+f.code]=1;sfx('pu');
+ invEl.innerHTML=`📨 <b>${esc(f.name||f.von)}</b> lädt dich zu einem Online-Spiel ein! <button data-j="${f.code}">▶ Mitspielen</button><button>Nein danke</button>`;invEl.style.display='flex'}
+setInterval(invPoll,15000);
 // ===================== Computer-Gegner (Solo) =====================
 function botPick0(){const b=BOT;BOT={lvl:2};const r=botPick();BOT=b;return r}
 function botPick(){const lvl=[0,0,1,2,2][BOT.lvl],pool=(A,arr)=>{arr=arr.slice().sort((a,b)=>A[a].cost-A[b].cost);const n=arr.length;return lvl===0?arr.slice(0,Math.ceil(n*.45)):lvl===1?arr.slice(0,Math.ceil(n*.8)):arr.slice(Math.floor(n*.15))};
@@ -806,7 +934,7 @@ function botStep(dt){if(!BOT||S.over)return;const p=1-ME,B=BOT;
 // ===================== Antippen auf der Karte =====================
 function buildAt(pl,pad,k){if(k===undefined||k<0)return false;const t=T[k];if(S.towers.some(o=>o.x===pad[0]&&o.y===pad[1]))return false;
  if(S.gold[pl]<t.cost){fl(pad[0],pad[1]-40,'Zu wenig Gold','#ff8d8d');return false}S.gold[pl]-=t.cost;
- S.towers.push({x:pad[0],y:pad[1],k,p:pl,lv:1,dmg:t.dmg,range:t.range,rate:t.rate,cd:0,ang:pl?PI:0,rec:0,build:0,paid:t.cost,hp:150,mhp:150});burst(pad[0],pad[1],'#fff',16);sfx('build');if(pl===ME||MODE==='local')SV.st.tw++;ui();return true}
+ S.towers.push({x:pad[0],y:pad[1],k,p:pl,lv:1,dmg:t.dmg,range:t.range,rate:t.rate,cd:0,ang:pl?PI:0,rec:0,build:0,paid:t.cost,hp:150,mhp:150});burst(pad[0],pad[1],'#fff',16);sfx('build');if(pl===ME||MODE==='local'){SV.st.tw++;dly('build')}ui();return true}
 function tapWorld(x,y,pid,allow){
  for(const pu of S.pus){if((allow<0||pu.side===allow)&&Math.hypot(pu.x-x,pu.y-y)<44){collect(pu);return}}
  let best=null,bd=60;for(const p of PADS){const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=p}}
@@ -814,7 +942,7 @@ function tapWorld(x,y,pid,allow){
  const tw=S.towers.find(t=>t.x===best[0]&&t.y===best[1]);
  if(tw){if(pid[0]!=='g'){S.ring={x:tw.x,y:tw.y,range:tw.range};S.ringT=2}S.holds[pid]={tw,t0:performance.now()};return}
  const k=S.sel[pl];if(k<0){fl(best[0],best[1]-40,'Erst Turm wählen','#fff');return}buildAt(pl,best,k)}
-cv.addEventListener('pointerdown',e=>{if(!S||S.over||!S.started)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+cv.addEventListener('pointerdown',e=>{if(!S||S.over||!S.started||(NET&&NET.watcher))return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
  if(isGuest()){netSend({t:'down',x,y,id:e.pointerId});const tw=S.towers.find(t=>t.p===ME&&Math.hypot(t.x-x,t.y-y)<60);if(tw){S.ring={x:tw.x,y:tw.y,range:tw.range};S.ringT=2;S.holds['l'+e.pointerId]={tw,t0:performance.now(),ghost:1}}return}
  tapWorld(x,y,'l'+e.pointerId,MODE==='local'?-1:ME)});
 function endHold(id,cancel){const h=S.holds[id];if(!h)return;delete S.holds[id];if(h.ghost)return;if(!cancel&&S.towers.includes(h.tw)&&performance.now()-h.t0<650)upgrade(h.tw)}
@@ -831,29 +959,33 @@ function nst(t){const el=document.getElementById('nst');if(el)el.textContent=t}
 function onlineOK(){if(/claude|anthropic/i.test(location.hostname)||location.protocol==='blob:')return false;try{const pc=new RTCPeerConnection();pc.close();return!!window.Peer}catch(e){return false}}
 function netHost(){netClose();if(!onlineOK()){showMenu('noonline');return}if(!window.Peer){toast('Online geht in diesem Browser leider nicht');return}const code=String(10000+Math.floor(Math.random()*90000));showMenu('host',code);
  const peer=new Peer('lavaduell-'+code,peerOpts());NET={peer,host:true,code,conn:null,fx:[],pick:null,mine:null,live:false,st:0};
- peer.on('open',()=>nst('Warte auf deinen Mitspieler …'));peer.on('connection',c=>{if(!NET||NET.conn){c.close();return}netConn(c)});peer.on('error',netErr)}
-function netJoin(code){netClose();if(!window.Peer){toast('Online geht in diesem Browser leider nicht');return}nst('Verbinde …');
- const peer=new Peer(peerOpts());NET={peer,host:false,code,conn:null,fx:[]};
- peer.on('open',()=>{if(NET)netConn(peer.connect('lavaduell-'+code,{reliable:true,serialization:'json'}))});peer.on('error',netErr)}
-function netConn(c){NET.conn=c;c.on('open',()=>{MODE='online';ME=NET.host?0:1;BOT=null;toast('Verbunden! 🎉');openDraft()});c.on('data',onNet);c.on('close',netLost);c.on('error',netLost)}
+ peer.on('open',()=>nst('Warte auf deinen Mitspieler …'));peer.on('connection',c=>{if(c.metadata&&c.metadata.watch){addWatcher(c);return}if(!NET||NET.conn){c.close();return}netConn(c)});peer.on('error',netErr)}
+function netJoin(code,watch){netClose();if(!window.Peer){toast('Online geht in diesem Browser leider nicht');return}nst('Verbinde …');
+ const peer=new Peer(peerOpts());NET={peer,host:false,code,conn:null,fx:[],watcher:!!watch};
+ peer.on('open',()=>{if(NET)netConn(peer.connect('lavaduell-'+code,{reliable:true,serialization:'json',metadata:{watch:watch?1:0}}))});peer.on('error',netErr)}
+function netConn(c){NET.conn=c;c.on('open',()=>{if(NET&&NET.watcher){MODE='online';ME=0;BOT=null;toast('Du schaust zu 👀');showMenu('watchwait');return}MODE='online';ME=NET.host?0:1;BOT=null;toast('Verbunden! 🎉');openDraft()});c.on('data',onNet);c.on('close',netLost);c.on('error',netLost)}
 function netErr(err){const t=err&&err.type;nst(t==='peer-unavailable'?'Kein Spiel mit diesem Code gefunden. Stimmt der Code?':t==='unavailable-id'?'Der Code ist gerade besetzt. Bitte nochmal „Spiel erstellen“.':(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')?'Keine Verbindung zum Online-Dienst. Ist Internet da?':'Fehler: '+(t||err));if(MODE==='online')netLost()}
 function netLost(){if(!NET)return;const was=MODE==='online';netClose();if(was){if(S)S.started=false;document.getElementById('draft').style.display='none';showOv('Verbindung weg','Die Verbindung zu deinem Mitspieler ist abgebrochen.',[['Menü',leaveToMenu]])}}
 function netClose(){if(!NET)return;const n=NET;NET=null;try{n.conn&&n.conn.close()}catch(e){}try{n.peer&&n.peer.destroy()}catch(e){}}
-function netSend(m){if(NET&&NET.conn&&NET.conn.open)NET.conn.send(m)}
-function tryStartOnline(){if(NET.mine&&NET.pick){const pk=[NET.mine,NET.pick];NET.mine=NET.pick=null;const M0=MAPS[MAPSEL];netSend({t:'start',pk,map:MAPSEL,md:M0&&M0.cu?{n:M0.n,p:M0.p,ti:M0.ti}:null});NET.live=true;NET.fx=[];NET.st=0;startGame(pk,MAPSEL)}}
+function netSend(m){if(!NET)return;if(NET.conn&&NET.conn.open)NET.conn.send(m);netWatch(m)}
+function netWatch(m){if(NET&&NET.host&&NET.watch)for(const w of NET.watch)if(w.open)try{w.send(m)}catch(e){}}
+function addWatcher(c){if(!NET||!NET.host){c.close();return}NET.watch=NET.watch||[];if(NET.watch.length>=4){c.close();return}NET.watch.push(c);
+ const drop=()=>{if(NET&&NET.watch)NET.watch=NET.watch.filter(x=>x!==c)};c.on('open',()=>{toast('👀 Jemand schaut jetzt zu');if(S.started&&!S.over&&NET.startMsg)try{c.send(NET.startMsg)}catch(e){}});c.on('close',drop);c.on('error',drop)}
+function tryStartOnline(){if(NET.mine&&NET.pick){const pk=[NET.mine,NET.pick];NET.mine=NET.pick=null;const M0=MAPS[MAPSEL];NET.startMsg={t:'start',pk,map:MAPSEL,md:M0&&M0.cu?{n:M0.n,p:M0.p,ti:M0.ti}:null};netSend(NET.startMsg);NET.live=true;NET.fx=[];NET.st=0;startGame(pk,MAPSEL)}}
 function onNet(m){if(!m||!m.t||!NET)return;
- if(NET.host){if(m.t==='pick'){NET.pick=m.pk;tryStartOnline();return}if(!S.started||S.over)return;
+ if(m.t==='chat'){if(NET.host){chatSay(1,m.i);netWatch({t:'chat',i:m.i,p:1})}else chatSay(m.p===1?1:0,m.i);return}
+ if(NET.host){if(m.t==='pick'){NET.pick=m.pk&&Array.isArray(m.pk.t)&&Array.isArray(m.pk.u)?{t:m.pk.t,u:m.pk.u,sk:okSk(m.pk.sk)?m.pk.sk:null}:null;tryStartOnline();return}if(!S.started||S.over)return;
   if(m.t==='down')tapWorld(m.x,m.y,'g'+m.id,1);else if(m.t==='up')endHold('g'+m.id,m.c);else if(m.t==='sel')S.sel[1]=m.i;else if(m.t==='send'&&PK[1].u.includes(m.i))send(1,m.i)}
  else{if(m.t==='start'){let mi=m.map|0;if(m.md&&Array.isArray(m.md.p)){MAPS.push(mkCustom(m.md));mi=MAPS.length-1;MAPI=-1}else if(mi>=BUILTIN)mi=0;startGame(m.pk,mi)}else if(m.t==='s')applySnap(m);else if(m.t==='over'&&!S.over){S.lives=m.lv;S.over=true;gameOver(m.w)}}}
 const r1=v=>Math.round(v*10)/10;
 function sendSnap(){const id=o=>o.id||(o.id=++S.nid);
- netSend({t:'s',lv:S.lives,g:S.gold.map(v=>Math.floor(v)),inc:S.inc,st:[S.turbo,S.shield,S.rage,S.dg,S.conf,S.flash].map(a=>a.map(r1)),
+ netSend({t:'s',tt:r1(S.t),lv:S.lives,g:S.gold.map(v=>Math.floor(v)),inc:S.inc,st:[S.turbo,S.shield,S.rage,S.dg,S.conf,S.flash].map(a=>a.map(r1)),
   tw:S.towers.map(t=>[id(t),t.x,t.y,t.k,t.p,t.lv,Math.round(t.hp),Math.round(t.mhp),r1(t.ang),r1(t.rec),t.frz>0?1:0,Math.round(t.range),t.gd>0?1:0]),
   en:S.en.map(e=>[id(e),e.ui,r1(e.x),r1(e.y),Math.round(e.hp),Math.round(e.mhp),e.s,e.lane,e.fx,(e.slow>0?1:0)|(e.under?2:0)|(e.mini?4:0)|(e.reborn?8:0)|(e.inv>0?16:0)|(e.roared?32:0)|(e.pz>0?64:0)|(e.boss?128:0),e.r]),
   bu:S.bu.map(b=>[id(b),r1(b.x),r1(b.y),b.k]),eb:S.eb.map(b=>[r1(b.x),r1(b.y),b.col,b.big?1:0,b.frz?1:0]),
   pu:S.pus.map(p=>[id(p),p.x,p.y,p.k,p.side,r1(p.life)]),zs:S.zones.map(z=>[z.kind,r1(z.x),r1(z.y),z.r,r1(z.t)]),
   zp:S.zap.filter(z=>!z.sent).map(z=>{z.sent=1;return{a:z.a,b:z.b,l:z.l,m:z.m,c:z.c,beam:z.beam,mag:z.mag}}),fx:NET.fx.splice(0,400)})}
-function applySnap(m){if(!S.started||S.over)return;S.lives=m.lv;S.gold=m.g;S.inc=m.inc;[S.turbo,S.shield,S.rage,S.dg,S.conf,S.flash]=m.st;
+function applySnap(m){if(!S.started||S.over)return;if(typeof m.tt==='number')S.t=m.tt;S.lives=m.lv;S.gold=m.g;S.inc=m.inc;[S.turbo,S.shield,S.rage,S.dg,S.conf,S.flash]=m.st;
  const om=new Map(S.towers.map(t=>[t.id,t]));S.towers=m.tw.map(a=>Object.assign(om.get(a[0])||{build:0},{id:a[0],x:a[1],y:a[2],k:a[3],p:a[4],lv:a[5],hp:a[6],mhp:a[7],ang:a[8],rec:a[9],frz:a[10],range:a[11],gd:a[12]?.3:0}));
  const em=new Map(S.en.map(e=>[e.id,e]));S.en=m.en.map(a=>{let e=em.get(a[0]);if(!e)e=Object.assign({},U[a[1]],{id:a[0],ui:a[1],x:a[2],y:a[3],seed:(a[0]*7.31)%9,acd:1,stun:0});
   return Object.assign(e,{tx:a[2],ty:a[3],hp:a[4],mhp:a[5],s:a[6],lane:a[7],fx:a[8],slow:a[9]&1,under:!!(a[9]&2),mini:!!(a[9]&4),reborn:!!(a[9]&8),inv:a[9]&16?1:0,roared:!!(a[9]&32),pz:a[9]&64?1:0,boss:a[9]&128?1:0,r:a[10]})});
@@ -882,17 +1014,17 @@ function endlessTick(dt){if(!S.started||S.over)return;S.waveT-=dt;
  if(S.waveT<=0){S.wave++;S.waveT=22;const w=S.wave,pool=U.map((u,i)=>i).filter(i=>!U[i].megab&&U[i].cost<=40+w*25),n=Math.min(40,Math.round(4+w*1.5));
   for(let k=0;k<n;k++)S.wq.push(pool[Math.floor(Math.random()*pool.length)]);
   if(w%5===0){const B=BOSSES[(w/5-1)%BOSSES.length],ui=Math.max(0,U.findIndex(u=>u.n===B.u)),u=U[ui],e=spawn(1,ui,0,3200/u.hp*(1+w*.08));e.boss=1;e.bn=B.n;e.r=Math.min(46,Math.round(u.r*1.7));e.dmg=5;e.bounty=150;e.sp=u.sp*.6;e.ad=u.ad*2;bigMsg('👑 Welle '+w+': BOSS '+B.n+'!','#ff5a5a')}
-  else bigMsg('🌊 Welle '+w,'#9be8ff');if(w>(SV.hs||0)&&w>1&&!S.rec){S.rec=1;fl(640,170,'Neuer Rekord!','#7dff4a')}}
+  else bigMsg('🌊 Welle '+w,'#9be8ff');dly('wave',w,true);if(w>(SV.hs||0)&&w>1&&!S.rec){S.rec=1;fl(640,170,'Neuer Rekord!','#7dff4a')}}
  S.wqT-=dt;if(S.wq.length&&S.wqT<=0){S.wqT=Math.max(.35,.9-S.wave*.02);const e=spawn(1,S.wq.shift(),0,1+S.wave*.1);e.bounty=Math.max(2,Math.round(e.bounty*.7))}}
 function endlessOver(){const w=S.wave,coins=Math.floor(w*1.5),rec=w>(SV.hs||0);if(rec)SV.hs=w;if(coins>0){SV.coins+=coins;SV.earned=(SV.earned||0)+coins}store();sfx(rec?'win':'lose');achCheck();
  showOv(rec?'🏆 Neuer Rekord!':'Burg gefallen!',`Du hast <b>${w} Wellen</b> geschafft.${rec?'':' Dein Rekord: '+SV.hs+' Wellen.'}<br>Dafür bekommst du <b style="color:#ffd23a">${coins} Spielmünzen 🪙</b>.`,[['Nochmal',()=>{ov(null);openDraft()}],['Menü',leaveToMenu]])}
 function send(p,i){const u=U[i];if(prot())return;if(S.gold[p]<u.cost)return;S.gold[p]-=u.cost;const s=PATHS[1-p][0];const ne=spawn(p,i,0);if(u.megab){ne.boss=1;ne.bn='Megaboss von '+who(p);ne.bounty=300;bigMsg('😈 '+who(p)+' schickt den MEGABOSS!','#ff5a5a')}if(u.rat)for(let n=1;n<5;n++)spawn(p,i,-n*14);
- burst(s[0],s[1],COL[p],10,90);sfx('send');fl(s[0],s[1]-40,u.e,COL[p])}
+ burst(s[0],s[1],COL[p],10,90);sfx('send');if(p===ME||MODE==='local')dly('send');fl(s[0],s[1]-40,u.e,COL[p])}
 function fl(x,y,txt,c){S.float.push({x,y,t:0,txt,c});if(NET&&NET.host&&NET.live)NET.fx.push(['f',x,y,txt,c])}
 function dmgT(t,a){if(S.shield[t.p]>0)return;if(S.towers.some(o=>T[o.k].guard&&o.p===t.p&&o!==t&&Math.hypot(o.x-t.x,o.y-t.y)<=o.range)){a*=.6;t.gd=.3}t.hp-=a;burst(t.x,t.y-10,'#fff',3,60);if(t.hp<=0){S.towers=S.towers.filter(x=>x!==t);burst(t.x,t.y,'#ff8a5c',26,170);burst(t.x,t.y,'#6a6a72',14,100);fl(t.x,t.y-50,'Turm zerstört!','#ff8d8d')}}
 function upCost(tw){return Math.round(T[tw.k].cost*(tw.lv>=3?3.15:.7*tw.lv))}
 function upgrade(tw){if(tw.lv>=4){fl(tw.x,tw.y-60,'Maximale Stufe','#fff');return}const c=upCost(tw);
- if(S.gold[tw.p]>=c&&tw.lv===3){S.gold[tw.p]-=c;tw.paid+=c;tw.lv=4;tw.master=1;tw.dmg*=1.8;tw.range+=20;tw.rate*=.85;tw.mhp*=1.6;tw.hp=tw.mhp;burst(tw.x,tw.y,'#c88aff',30);fl(tw.x,tw.y-60,'👑 Meister! Kritische Treffer','#e0b0ff');sfx('ach');ui()}
+ if(S.gold[tw.p]>=c&&tw.lv===3){S.gold[tw.p]-=c;tw.paid+=c;tw.lv=4;tw.master=1;tw.dmg*=1.8;tw.range+=20;tw.rate*=.85;tw.mhp*=1.6;tw.hp=tw.mhp;burst(tw.x,tw.y,'#c88aff',30);fl(tw.x,tw.y-60,'👑 Meister! Kritische Treffer','#e0b0ff');sfx('ach');if(tw.p===ME||MODE==='local')dly('master');ui()}
  else if(S.gold[tw.p]>=c){S.gold[tw.p]-=c;tw.paid+=c;tw.lv++;tw.dmg*=1.55;tw.range+=12;tw.rate*=.9;tw.mhp*=1.4;tw.hp=tw.mhp;burst(tw.x,tw.y,'#ffd23a',18);fl(tw.x,tw.y-60,'Stufe '+tw.lv+'!','#ffd23a');ui()}
  else fl(tw.x,tw.y-60,'Upgrade: '+c+' Gold','#ff8d8d')}
 function sellT(t){if(!S.towers.includes(t))return;S.towers=S.towers.filter(x=>x!==t);const r=Math.floor(t.paid/2);S.gold[t.p]+=r;burst(t.x,t.y,'#ffd23a',24);fl(t.x,t.y-60,'Verkauft +'+r,'#ffd23a');ui()}
@@ -927,7 +1059,7 @@ function hurt(e,amt,p){if(e.under||e.dead||e.inv>0)return;amt*=e.ab>0?1.3:1-(e.a
   if(e.hydra&&!e.mini)for(const k of[-1,1]){const c=spawn(e.s,e.ui,Math.max(0,e.d+k*16),.4);c.mini=1;c.r=Math.round(e.r*.7);c.bounty=8;burst(c.x,c.y,'#4ac86a',10,100)}
   if(e.slime&&!e.mini)for(const k of[-1,1]){const c=spawn(e.s,U.findIndex(u=>u.slime),Math.max(0,e.d+k*14),.35);c.mini=1;c.r=9;c.bounty=3}
   if(e.balloon)for(let k=0;k<3;k++){const c=spawn(e.s,0,Math.max(0,e.d-k*14),1);c.bounty=2}
-  e.dead=1;if(e.boss){bigMsg('Boss besiegt! +'+e.bounty+' Gold','#7dff4a');sfx('win')}else sfx('coin');if(p===ME||MODE==='local'){SV.st.k++;if(e.boss)SV.st.b++}S.gold[p]+=e.bounty*(S.dg[p]>0?2:1);burst(e.x,e.y,e.king?'#ffd23a':'#8be05a',e.king?34:14,150);fl(e.x,e.y-26,'+'+e.bounty,'#ffd23a')}}
+  e.dead=1;if(e.boss){bigMsg('Boss besiegt! +'+e.bounty+' Gold','#7dff4a');sfx('win')}else sfx('coin');if(p===ME||MODE==='local'){SV.st.k++;dly('kill');if(e.boss){SV.st.b++;dly('boss')}}S.gold[p]+=e.bounty*(S.dg[p]>0?2:1);burst(e.x,e.y,e.king?'#ffd23a':'#8be05a',e.king?34:14,150);fl(e.x,e.y-26,'+'+e.bounty,'#ffd23a')}}
 // ---------- Logik ----------
 function update(dt){
  S.t+=dt;if(MODE==='endless')endlessTick(dt);if(S.ringT>0)S.ringT-=dt;
@@ -1460,11 +1592,12 @@ zones();
   ctx.lineWidth=f.big?9:6;ctx.lineJoin='round';ctx.strokeStyle=OL;ctx.strokeText(f.txt,f.x,y);ctx.fillStyle=f.c||(f.big?'#ffd23a':'#fff');ctx.fillText(f.txt,f.x,y)}
  ctx.globalAlpha=1;
  ctx.font='22px "Lilita One",system-ui,sans-serif';ctx.lineWidth=6;
+ chatDraw();
  [[who(0),90,0],[who(1),W-90,1]].forEach(([n,x,i])=>{ctx.strokeStyle=OL;ctx.strokeText(n,x,H-14);ctx.fillStyle=COL[i];ctx.fillText(n,x,H-14)});
  ctx.restore();
 }
 let last=performance.now();
-function loop(n){const raw=(n-last)/1000,dt=Math.min(.05,raw);last=n;FDT=dt;
+function loop(n){const raw=(n-last)/1000,dt=Math.min(.05,raw);last=n;FDT=dt;{const sh=MODE==='online'&&NET&&!NET.watcher&&S.started&&!S.over?'flex':'none';if(chatEl.style.display!==sh){chatEl.style.display=sh;if(sh==='none'){chatEl.classList.remove('open');CHB=[]}}}
  if(S.started&&!S.over&&!FPS.done&&SET.gfx==='auto'&&raw<.5){FPS.n++;FPS.sum+=raw;if(S.t>8&&FPS.n>30){FPS.done=1;if(FPS.sum/FPS.n>.028){LOWFX=1;toast('🐢 Dein Gerät ist etwas langsam – ich schalte ein paar Effekte aus, damit es nicht ruckelt.')}}}
  if(S.started&&!S.over){if(isGuest())guestTick(dt);else{const sp=MODE!=='online'&&SET.speed>1?SET.speed:1;if(sp>1){update(dt*sp/2);if(!S.over)update(dt*sp/2)}else update(dt);if(MODE==='online'&&NET&&NET.live){NET.st-=dt;if(NET.st<=0){NET.st=1/15;sendSnap()}}}}
  else for(const p of S.pa)p.l-=dt;
