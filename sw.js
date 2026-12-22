@@ -1,6 +1,6 @@
 // Lavaburg: Damit das Spiel auch ohne Internet startet, legt dieser Helfer eine Kopie im Browser ab.
 // Mit Internet wird immer zuerst die neueste Version geholt. Online-Spiele und Konten gehen nie über den Speicher.
-const CACHE = 'lavaburg-v22';
+const CACHE = 'lavaburg-v23';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
