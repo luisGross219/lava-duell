@@ -79,6 +79,18 @@ canvas{width:1600px;height:1000px;flex:none;border-radius:22px;border:5px solid 
 #app.single canvas{width:1459px;height:912px}
 #app.single #bar{display:flex;height:168px;width:1920px;align-items:center;justify-content:center;padding-bottom:10px}
 #bar .pl{width:1460px;flex:none}
+#app.single.wide{width:2340px;flex-direction:row;align-items:stretch}
+#app.single.wide #stage{height:1080px;width:1728px}
+#app.single.wide canvas{width:1728px;height:1080px}
+#app.single.wide #bar{width:612px;height:1080px;padding:12px 14px;flex-direction:column;justify-content:center;align-items:stretch}
+#app.single.wide #bar .pl{width:auto;flex-direction:column;align-items:stretch;gap:12px;padding:14px}
+#app.single.wide #bar .gold{font-size:50px}#app.single.wide #bar .gold small{font-size:22px}
+#app.single.wide #bar .tbs,#app.single.wide #bar .sbs{grid-template-columns:repeat(3,minmax(0,1fr));flex:none;gap:10px;padding-left:0;border-left:0}
+#app.single.wide #bar .sbs{border-top:4px dashed #ffffff44;padding-top:12px}
+#app.single.wide #bar .spb{grid-template-columns:repeat(4,minmax(0,1fr));flex:none;padding-left:0;border-left:0;border-top:4px dashed #ffffff44;padding-top:12px}
+#app.single.wide #bar .tb{min-height:140px;justify-content:center}#app.single.wide #bar .tb b{font-size:58px}#app.single.wide #bar .tb i{font-size:27px}
+#app.single.wide #bar .sp{min-height:110px}#app.single.wide #bar .sp b{font-size:46px}#app.single.wide #bar .sp i{font-size:20px}
+#app.single.wide #pz{left:864px}#app.single.wide #spd{left:926px}
 #menu{position:absolute;top:0;right:0;bottom:0;left:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:radial-gradient(ellipse at 50% 35%,#5a1a0ef2,#1a0505f8 70%);text-align:center;padding:40px}
 #menu h1{font-size:130px;margin:0;color:#ffd23a;-webkit-text-stroke:4px #1a0705;text-shadow:0 10px 0 #1a0705,0 0 60px #ff7a2a;line-height:1}
 #menu h1.sm{font-size:80px}
@@ -276,22 +288,22 @@ const T=[
  {n:'Netz',e:'🕸️',cost:60,range:140,rate:1.1,dmg:3,slow:1,sd:4,col:'#e8e8f0'},
  {n:'Repeater',e:'🗡️',cost:120,range:165,rate:.2,dmg:8,col:'#7ad7ff'},
  {n:'Katapult',e:'🪨',cost:140,range:250,rate:2.2,dmg:40,splash:70,col:'#b0a090'},
- {n:'Eisbogen',e:'🧊',cost:85,range:160,rate:.6,dmg:7,slow:1,sd:2.5,col:'#bfeaff'},
+ {n:'Eisbogen',e:'🧊',cost:85,range:160,rate:.6,dmg:9,slow:1,sd:2.5,col:'#bfeaff'},
  {n:'Wirbel',e:'🌪️',cost:130,range:120,rate:.9,dmg:10,splash:55,slow:1,sd:2,col:'#9fe8c0'},
  {n:'Sniper',e:'🔭',cost:175,range:330,rate:1.8,dmg:70,col:'#ffffff'},
  {n:'Musket',e:'🔫',cost:110,range:200,rate:1.1,dmg:38,col:'#ffd8a0'},
  {n:'Priester',e:'⛪',cost:120,range:130,rate:99,dmg:0,heal:1,col:'#fff2a0'},
- {n:'Tesla',e:'🔌',cost:140,range:135,rate:1.4,dmg:12,stun:1,col:'#8fd8ff'},
+ {n:'Tesla',e:'🔌',cost:140,range:135,rate:1.4,dmg:18,stun:1,col:'#8fd8ff'},
  {n:'Alchemist',e:'⚗️',cost:125,range:135,rate:1.3,dmg:8,splash:60,poison:1,col:'#b6ff4a'},
- {n:'Harpune',e:'🪝',cost:105,range:170,rate:1.6,dmg:14,knock:1,col:'#d9d9e8'},
- {n:'Sonne',e:'☀️',cost:150,range:140,rate:.12,dmg:3.5,col:'#ffe27a'},
+ {n:'Harpune',e:'🪝',cost:105,range:170,rate:1.6,dmg:22,knock:1,col:'#d9d9e8'},
+ {n:'Sonne',e:'☀️',cost:150,range:140,rate:.12,dmg:6,col:'#ffe27a'},
  {n:'Druide',e:'🌿',cost:115,range:130,rate:1.1,dmg:6,poison:1,slow:1,sd:2,col:'#7dff6b'},
  {n:'Raketer',e:'🚀',cost:195,range:260,rate:1.6,dmg:45,splash:70,col:'#ff6a4a'},
  {n:'Kristall',e:'💎',cost:175,range:150,rate:1,dmg:20,chain:1,slow:1,sd:1.5,col:'#7ad7ff'},
  {n:'Banner',e:'🚩',cost:140,range:150,rate:99,dmg:0,buff:1,col:'#ff6a6a'},
- {n:'Gewitter',e:'⛈️',cost:190,range:160,rate:1.2,dmg:16,chain:1,stun:1,col:'#b0c8ff'},
+ {n:'Gewitter',e:'⛈️',cost:190,range:160,rate:1.2,dmg:24,chain:1,stun:1,col:'#b0c8ff'},
  {n:'Schmied',e:'⚒️',cost:150,range:150,rate:99,dmg:0,dbuff:1,col:'#c0c8d8'},
- {n:'Lavawurf',e:'🌋',cost:180,range:200,rate:2,dmg:35,splash:80,poison:1,col:'#ff6a2a'},
+ {n:'Lavawurf',e:'🌋',cost:180,range:200,rate:2,dmg:28,splash:80,poison:1,col:'#ff6a2a'},
  {n:'Gefrierer',e:'🥶',cost:130,range:140,rate:1.4,dmg:6,splash:70,slow:1,sd:4,col:'#aee8ff'},
  {n:'Falke',e:'🦅',cost:100,range:280,rate:.9,dmg:22,col:'#ffe0a0'},
  {n:'Totem',e:'🗿',cost:120,range:120,rate:99,dmg:0,aura:1,col:'#d6a060'},
@@ -301,21 +313,21 @@ const T=[
  {n:'Goldmine',e:'⛏️',cost:150,range:70,rate:99,dmg:0,mine:1,col:'#ffd23a'},
  {n:'Feuerdrache',e:'🐉',cost:200,range:150,rate:.45,dmg:9,cone:1,poison:1,col:'#ff7a2a'},
  {n:'Bumerang',e:'🪃',cost:95,range:170,rate:1,dmg:16,hops:2,col:'#ffb36b'},
- {n:'Schneemann',e:'☃️',cost:120,range:145,rate:2.4,dmg:14,freeze:1,col:'#e8fbff'},
- {n:'Glocke',e:'🔔',cost:160,range:125,rate:3.5,dmg:14,pulse:1,col:'#ffe27a'},
+ {n:'Schneemann',e:'☃️',cost:120,range:145,rate:2.4,dmg:20,freeze:1,col:'#e8fbff'},
+ {n:'Glocke',e:'🔔',cost:160,range:125,rate:3.5,dmg:21,pulse:1,col:'#ffe27a'},
  {n:'Wächter',e:'🛡️',cost:130,range:150,rate:99,dmg:0,guard:1,col:'#9be8ff'},
  {n:'Sternfall',e:'🌠',cost:260,range:340,rate:4,dmg:130,splash:95,meteor:1,col:'#ffb04a'},
  {n:'Pilz',e:'🍄',cost:110,range:150,rate:3,dmg:16,cloud:1,col:'#b6ff4a'},
- {n:'Fallensteller',e:'🪤',cost:95,range:140,rate:3,dmg:75,trap:1,col:'#c99a5a'},
+ {n:'Fallensteller',e:'🪤',cost:120,range:140,rate:3,dmg:75,trap:1,col:'#c99a5a'},
  {n:'Orakel',e:'🔮',cost:140,range:150,rate:99,dmg:0,oracle:1,col:'#c88aff'},
  {n:'Dreizack',e:'🔱',cost:145,range:210,rate:1.4,dmg:30,pierce:1,col:'#7ad7ff'},
  {n:'Regenbogen',e:'🌈',cost:150,range:165,rate:.8,dmg:18,rainbow:1,col:'#ff8ad8'},
- {n:'Säure',e:'🧪',cost:115,range:150,rate:1.2,dmg:10,acid:1,col:'#c8ff3a'},
+ {n:'Säure',e:'🧪',cost:115,range:150,rate:1.2,dmg:15,acid:1,col:'#c8ff3a'},
  {n:'Uhrturm',e:'⏰',cost:170,range:140,rate:5,dmg:0,clock:1,col:'#ffe27a'},
  {n:'Feuerwerk',e:'🎆',cost:160,range:220,rate:2,dmg:28,splash:50,fw:1,col:'#ff6ad5'},
  {n:'Schwarzes Loch',e:'🕳️',cost:240,range:150,rate:6,dmg:30,hole:1,col:'#a06aff'},
- {n:'Skorpion',e:'🦂',cost:130,range:150,rate:.9,dmg:8,scorp:1,col:'#ffb36b'},
- {n:'Wasserwerfer',e:'💦',cost:105,range:150,rate:.35,dmg:5,slow:1,sd:1.2,knock:1,col:'#6ac8ff',hc:'#2a6aa8'},
+ {n:'Skorpion',e:'🦂',cost:130,range:150,rate:.9,dmg:7,scorp:1,col:'#ffb36b'},
+ {n:'Wasserwerfer',e:'💦',cost:105,range:150,rate:.35,dmg:7,slow:1,sd:1.2,knock:1,col:'#6ac8ff',hc:'#2a6aa8'},
  {n:'Eule',e:'🦉',cost:120,range:300,rate:1.2,dmg:30,seer:1,col:'#e8c890',hc:'#8a6a3a'},
  {n:'Geysir',e:'♨️',cost:165,range:150,rate:2.4,dmg:40,splash:75,stun:1,col:'#bfeaff',hc:'#6a8aa8'},
  {n:'Spiegel',e:'🪞',cost:150,range:160,rate:.9,dmg:14,multi:4,col:'#e8f6ff',hc:'#9aa8c8'},
@@ -329,7 +341,7 @@ const T=[
  {n:'Goldpfeil',e:'🪙',cost:110,range:160,rate:.6,dmg:10,goldhit:1,col:'#ffd23a',hc:'#b8860b'},
  {n:'Windspiel',e:'🎐',cost:135,range:150,rate:.9,dmg:9,knock:1,multi:3,col:'#c8fff0',hc:'#3aa88a'},
  {n:'Riesenkanone',e:'🛢️',cost:260,range:190,rate:4,dmg:120,splash:110,col:'#ff7a3a',hc:'#4a4a52'},
- {n:'Lichtturm',e:'💡',cost:190,range:200,rate:.25,dmg:7,beam:1,seer:1,col:'#fff6a0',hc:'#c8a02a'},
+ {n:'Lichtturm',e:'💡',cost:190,range:200,rate:.25,dmg:10,beam:1,seer:1,col:'#fff6a0',hc:'#c8a02a'},
  {n:'Lebkuchenkanone',e:'🍪',cost:150,range:160,rate:1.6,dmg:38,splash:70,slow:1,sd:1.5,col:'#d89a4a',hc:'#8a4a1a'},
  {n:'Lichterkette',e:'🎄',cost:175,range:170,rate:.7,dmg:16,hops:3,col:'#ffe27a',hc:'#1f6a32'},
  {n:'Geschenkturm',e:'🎁',cost:130,range:150,rate:.8,dmg:12,gift:1,col:'#ff4a5a',hc:'#e8202a'},
@@ -350,22 +362,22 @@ const T=[
  {n:'Satellit',e:'🛰️',cost:200,range:320,rate:1.4,dmg:42,col:'#cfd8ea',hc:'#3a4a6a'},
  {n:'Muschelkanone',e:'🐚',cost:140,range:145,rate:1.4,dmg:26,splash:60,knock:1,col:'#ffd8c8',hc:'#c86a4a'},
  {n:'Tukan-Nest',e:'🦜',cost:120,range:170,rate:.7,dmg:10,multi:3,col:'#ffb02a',hc:'#1f8a3a'},
- {n:'Vulkan',e:'🌋',cost:230,range:180,rate:2.2,dmg:55,splash:85,poison:1,col:'#ff5a1a',hc:'#5a1a0a'},
+ {n:'Vulkan',e:'🌋',cost:230,range:180,rate:2.2,dmg:37,splash:85,poison:1,col:'#ff5a1a',hc:'#5a1a0a'},
  {n:'Zuckerkanone',e:'🍬',cost:130,range:160,rate:1.1,dmg:20,splash:55,slow:1,col:'#ff7ad0',hc:'#c83a8a',nu:1},
  {n:'Wolkenblitz',e:'🌩️',cost:175,range:175,rate:1.3,dmg:30,chain:1,col:'#cfe6ff',hc:'#5a7aaa',nu:1},
  {n:'Piratenkanone',e:'💣',cost:150,range:170,rate:1.7,dmg:44,splash:70,goldhit:1,col:'#3a3a3a',hc:'#8a5a2a',nu:1},
  {n:'Kaugummi-Turm',e:'🫧',cost:110,range:150,rate:.9,dmg:9,slow:1,multi:2,col:'#ff9ad8',hc:'#ff5aa8',nu:1}
 ];
-const BS=[520,330,520,600,850,420,380,260,450,700,300,520,420,900,800,300,800,380,380,600,380,520,480,300,520,300,300,380,900,300,999,560,0,0,0,520,600,0,0,260,0,0,0,0,600,500,0,420,0,620,480,900,300,700,560,340,0,0,520,480,0,620,500,420,0,420,700,560,460,600,420,560,640,400,420,560,0,500,520,720,0,640,560,480,520,420,480,0,460,420];
+const BS=[520,330,520,600,850,420,380,260,450,700,300,520,420,900,800,300,800,380,380,600,380,520,480,300,520,300,300,380,900,300,999,560,0,0,0,520,600,0,0,260,0,0,0,0,600,500,0,420,0,620,480,900,300,700,560,340,0,0,520,480,0,620,500,420,0,420,700,560,460,600,420,560,640,400,420,560,0,500,520,720,0,640,560,480,520,420,480,620,460,420];
 let PK=[{t:[0,1,2,3,4],u:[0,1,3,4,5]},{t:[0,1,2,3,4],u:[0,1,3,4,5]}];
 const PU=[{e:'💰',n:'Goldregen'},{e:'⚡',n:'Turbo'},{e:'🧊',n:'Frostwelle'},{e:'🔧',n:'Reparatur'},{e:'☄️',n:'Meteor'},{e:'🛡️',n:'Schutzschild'},{e:'✋',n:'Sperre'},{e:'☣️',n:'Giftwolke'},{e:'🔥',n:'Kampfrausch'},{e:'👺',n:'Überfall'},{e:'💸',n:'Doppelgold'},{e:'🌪️',n:'Wirbelsturm'},{e:'🏰',n:'Burgmauer'},{e:'⭐',n:'Superstufe'},{e:'👹',n:'Oger-Angriff'},{e:'🌀',n:'Verwirrung'},{e:'🎁',n:'Überraschung'},{e:'💖',n:'Herzen'},{e:'🌍',n:'Erdbeben'},{e:'🐉',n:'Drachenangriff'},{e:'🪤',n:'Fallenfeld'},{e:'📈',n:'Mehr Einkommen'},{e:'🎆',n:'Feuerwerk'},{e:'⏳',n:'Zeitlupe'},{e:'🧲',n:'Goldmagnet'},{e:'🧨',n:'Böllerteppich'}];
 let PL=[[440,390],[300,340],[220,150],[90,560],[600,610],[520,600]];
 let PUSPOTS=[PL,PL.map(([x,y])=>[1280-x,y])];
 const U=[
  {n:'Goblin',e:'👺',cost:20,hp:85,sp:55,r:13,dmg:1,rng:75,ad:4,ar:1.5,ac:'#cfa56a'},
- {n:'Läufer',e:'💨',cost:35,hp:60,sp:98,r:11,fast:1,dmg:1,rng:55,ad:3,ar:1.1,ac:'#e3e9ee'},
- {n:'Fledermaus',e:'🦇',cost:40,hp:55,sp:112,r:10,bat:1,dmg:1,rng:60,ad:3,ar:1.1,ac:'#c9a0ff'},
- {n:'Bogner',e:'🏹',cost:45,hp:80,sp:58,r:12,archer:1,dmg:1,rng:150,ad:7,ar:1.2,ac:'#ffffff'},
+ {n:'Läufer',e:'💨',cost:35,hp:69,sp:98,r:11,fast:1,dmg:1,rng:55,ad:3,ar:1.1,ac:'#e3e9ee'},
+ {n:'Fledermaus',e:'🦇',cost:40,hp:63,sp:112,r:10,bat:1,dmg:1,rng:60,ad:3,ar:1.1,ac:'#c9a0ff'},
+ {n:'Bogner',e:'🏹',cost:45,hp:92,sp:58,r:12,archer:1,dmg:1,rng:150,ad:7,ar:1.2,ac:'#ffffff'},
  {n:'Wolfreiter',e:'🐺',cost:60,hp:130,sp:85,r:14,rider:1,dmg:1,rng:70,ad:6,ar:1.2,ac:'#cfa56a'},
  {n:'Panzer',e:'🛡️',cost:75,hp:380,sp:42,r:16,tank:1,dmg:2,rng:65,ad:9,ar:1.6,ac:'#2e262c'},
  {n:'Schamane',e:'🔮',cost:90,hp:150,sp:50,r:13,shaman:1,dmg:1,rng:120,ad:8,ar:1.4,ac:'#e08aff'},
@@ -374,7 +386,7 @@ const U=[
  {n:'Troll',e:'🧌',cost:160,hp:1300,sp:40,r:20,troll:1,dmg:3,rng:100,ad:22,ar:2,ac:'#8aa8c0'},
  {n:'Geist',e:'👻',cost:55,hp:110,sp:70,r:12,ghost:1,dodge:.4,dmg:1,rng:70,ad:5,ar:1.3,ac:'#cfe8ff'},
  {n:'Skelett',e:'💀',cost:50,hp:150,sp:52,r:13,skel:1,dmg:1,rng:80,ad:6,ar:1.4,ac:'#efe9d6'},
- {n:'Magier',e:'🧙',cost:90,hp:150,sp:50,r:13,mage:1,dmg:1,rng:140,ad:14,ar:1.2,ac:'#ff9a3a'},
+ {n:'Magier',e:'🧙',cost:90,hp:202,sp:50,r:13,mage:1,dmg:1,rng:140,ad:14,ar:1.2,ac:'#ff9a3a'},
  {n:'Katapult',e:'🏗️',cost:180,hp:700,sp:30,r:20,cata:1,dmg:2,rng:260,ad:42,ar:3.2,ac:'#b0a090'},
  {n:'König',e:'👑',cost:200,hp:1700,sp:38,r:21,king:1,dmg:4,rng:120,ad:20,ar:1.6,ac:'#ffd23a'},
  {n:'Drache',e:'🐲',cost:280,hp:2600,sp:60,r:26,dragon:1,dmg:5,rng:150,ad:30,ar:2,ac:'#ff8a3c'},
@@ -383,12 +395,12 @@ const U=[
  {n:'Zombie',e:'🧟',cost:45,hp:260,sp:40,r:13,zombie:1,dmg:1,rng:55,ad:5,ar:1.5,ac:'#7a5a4a'},
  {n:'Ninja',e:'🥷',cost:65,hp:100,sp:120,r:11,ninja:1,dodge:.3,dmg:1,rng:70,ad:6,ar:.9,ac:'#c8c8d8'},
  {n:'Spinne',e:'🕷️',cost:75,hp:200,sp:90,r:13,spider:1,dmg:1,rng:75,ad:6,ar:.9,ac:'#ffffff'},
- {n:'Adler',e:'🦅',cost:80,hp:120,sp:105,r:11,bat:1,eagle:1,dmg:1,rng:70,ad:8,ar:1.1,ac:'#ffe0a0'},
+ {n:'Adler',e:'🦅',cost:80,hp:156,sp:105,r:11,bat:1,eagle:1,dmg:1,rng:70,ad:8,ar:1.1,ac:'#ffe0a0'},
  {n:'Ritter',e:'⚔️',cost:120,hp:700,sp:44,r:16,knight:1,armor:.3,dmg:2,rng:70,ad:12,ar:1.4,ac:'#c9d2dc'},
  {n:'Feuergob',e:'🔥',cost:95,hp:220,sp:62,r:13,fire:1,dmg:1,rng:85,ad:4,ar:.5,ac:'#ff7a3a'},
  {n:'Elementar',e:'🌋',cost:110,hp:500,sp:55,r:15,elem:1,dmg:2,rng:90,ad:16,ar:1.2,ac:'#ff6a2a'},
  {n:'Rammbock',e:'🐏',cost:115,hp:1100,sp:34,r:17,tank:1,armor:.2,dmg:3,rng:45,ad:30,ar:2.5,ac:'#8d98a8'},
- {n:'Hexe',e:'🧹',cost:105,hp:190,sp:52,r:13,witch:1,dmg:1,rng:130,ad:12,ar:1.2,ac:'#7dff6b'},
+ {n:'Hexe',e:'🧹',cost:105,hp:247,sp:52,r:13,witch:1,dmg:1,rng:130,ad:12,ar:1.2,ac:'#7dff6b'},
  {n:'Vampir',e:'🧛',cost:130,hp:320,sp:100,r:16,bat:1,dmg:2,rng:75,ad:10,ar:1,ac:'#d6304a'},
  {n:'Phalanx',e:'🗡️',cost:140,hp:900,sp:36,r:16,knight:1,armor:.5,dmg:2,rng:65,ad:12,ar:1.4,ac:'#c9d2dc'},
  {n:'Titan',e:'🗻',cost:350,hp:6000,sp:24,r:30,golem:1,dmg:6,rng:150,ad:50,ar:3,ac:'#ff7a2a'},
@@ -401,8 +413,8 @@ const U=[
  {n:'Schildkröte',e:'🐢',cost:110,hp:800,sp:30,r:17,turtle:1,armor:.5,dmg:2,rng:55,ad:8,ar:1.6,ac:'#7dcf6b'},
  {n:'Phönix',e:'🐦‍🔥',cost:180,hp:650,sp:82,r:16,phoenix:1,dmg:2,rng:110,ad:12,ar:1.3,ac:'#ff9a3a'},
  {n:'Minotaurus',e:'🐂',cost:150,hp:1200,sp:38,r:20,mino:1,dmg:3,rng:70,ad:24,ar:1.8,ac:'#c8742c'},
- {n:'Nekromant',e:'⚰️',cost:170,hp:420,sp:45,r:14,necro:1,dmg:1,rng:120,ad:8,ar:1.4,ac:'#b06aff'},
- {n:'Ratten',e:'🐀',cost:50,hp:45,sp:92,r:8,rat:1,dmg:1,rng:50,ad:2,ar:1,ac:'#cfa56a'},
+ {n:'Nekromant',e:'⚰️',cost:210,hp:420,sp:45,r:14,necro:1,dmg:1,rng:120,ad:8,ar:1.4,ac:'#b06aff'},
+ {n:'Ratten',e:'🐀',cost:50,hp:61,sp:92,r:8,rat:1,dmg:1,rng:50,ad:2,ar:1,ac:'#cfa56a'},
  {n:'Schatten',e:'👤',cost:90,hp:200,sp:70,r:12,shadow:1,dmg:1,rng:70,ad:6,ar:1.2,ac:'#8a6aff'},
  {n:'Ballon',e:'🎈',cost:120,hp:420,sp:45,r:16,balloon:1,dmg:2,rng:0,ad:0,ar:9,ac:'#ff5a5a'},
  {n:'Schnecke',e:'🐌',cost:115,hp:1400,sp:22,r:18,snail:1,armor:.2,dmg:2,rng:50,ad:10,ar:2,ac:'#b6ff4a'},
@@ -412,11 +424,11 @@ const U=[
  {n:'Dschinn',e:'🧞',cost:140,hp:360,sp:55,r:14,djinn:1,dmg:1,rng:100,ad:8,ar:1.2,ac:'#7ad7ff'},
  {n:'Bär',e:'🐻',cost:120,hp:900,sp:48,r:18,bear:1,dmg:2,rng:60,ad:18,ar:1.6,ac:'#a8743a'},
  {n:'Einhorn',e:'🦄',cost:160,hp:500,sp:80,r:16,unicorn:1,dmg:2,rng:80,ad:8,ar:1.2,ac:'#ff8ad8'},
- {n:'Hase',e:'🐇',cost:30,hp:50,sp:135,r:10,fast:1,em:1,dmg:1,rng:50,ad:2,ar:1,ac:'#f2e6d8'},
+ {n:'Hase',e:'🐇',cost:30,hp:68,sp:135,r:10,fast:1,em:1,dmg:1,rng:50,ad:2,ar:1,ac:'#f2e6d8'},
  {n:'Zwerg',e:'🧔',cost:70,hp:340,sp:44,r:12,armor:.25,em:1,dmg:2,rng:60,ad:10,ar:1.3,ac:'#c8742c'},
  {n:'Elfe',e:'🧝',cost:95,hp:170,sp:80,r:12,shaman:1,em:1,dmg:1,rng:110,ad:6,ar:1.2,ac:'#7dff6b'},
  {n:'Mammut',e:'🦣',cost:220,hp:2600,sp:30,r:26,dino:1,dmg:4,rng:80,ad:26,ar:2.4,ac:'#a8743a'},
- {n:'Wespen',e:'🐝',cost:55,hp:35,sp:110,r:7,rat:1,bat:1,dmg:1,rng:50,ad:2,ar:.9,ac:'#ffd23a'},
+ {n:'Wespen',e:'🐝',cost:55,hp:47,sp:110,r:7,rat:1,bat:1,dmg:1,rng:50,ad:2,ar:.9,ac:'#ffd23a'},
  {n:'Geisterritter',e:'🏇',cost:150,hp:650,sp:60,r:16,knight:1,ghost:1,armor:.3,dodge:.25,em:1,dmg:2,rng:70,ad:12,ar:1.3,ac:'#cfe8ff'},
  {n:'Lavawurm',e:'🐛',cost:110,hp:420,sp:58,r:15,worm:1,fire:1,dmg:2,rng:70,ad:8,ar:1.2,ac:'#ff6a2a'},
  {n:'Hydra',e:'🐍',cost:190,hp:1100,sp:40,r:20,hydra:1,em:1,dmg:3,rng:90,ad:16,ar:1.6,ac:'#4ac86a'},
@@ -432,7 +444,7 @@ const U=[
  {n:'Schneemann-Golem',e:'☃️',cost:140,hp:1200,sp:40,r:18,yeti:1,em:1,dmg:3,rng:100,ad:14,ar:1.8,ac:'#e8f6ff'},
  {n:'Schlitten',e:'🛷',cost:200,hp:900,sp:70,r:17,sled:1,em:1,dmg:2,rng:70,ad:8,ar:1.4,ac:'#e8202a'},
  {n:'Glücksschwein',e:'🐷',cost:110,hp:700,sp:45,r:16,tank:1,armor:.35,em:1,dmg:2,rng:60,ad:9,ar:1.5,ac:'#ffb0c8'},
- {n:'Böllerkobold',e:'🧨',cost:80,hp:110,sp:80,r:12,bomber:1,em:1,dmg:1,rng:0,ad:0,ar:9,ac:'#e8202a'},
+ {n:'Böllerkobold',e:'🧨',cost:80,hp:148,sp:80,r:12,bomber:1,em:1,dmg:1,rng:0,ad:0,ar:9,ac:'#e8202a'},
  {n:'Raketenreiter',e:'🚀',cost:120,hp:180,sp:125,r:12,bat:1,em:1,dmg:1,rng:70,ad:6,ar:1,ac:'#cfd8ea'},
  {n:'Eisbär',e:'🐻‍❄️',cost:170,hp:1500,sp:44,r:19,bear:1,em:1,dmg:3,rng:60,ad:22,ar:1.6,ac:'#f0f6ff'},
  {n:'Marienkäfer',e:'🐞',cost:55,hp:120,sp:100,r:10,fast:1,dodge:.35,em:1,dmg:1,rng:55,ad:3,ar:1,ac:'#e8202a'},
@@ -796,7 +808,7 @@ let toastT=0;function toast(t){const el=document.getElementById('toast');el.text
 
 // ===================== Seitenleisten (Knöpfe für Türme und Truppen) =====================
 function panelEl(p){if(NET&&NET.watcher)return null;if(MODE==='local')return document.getElementById('p'+(p+1));return p===ME?document.getElementById('pb'):null}
-function layout(){document.getElementById('app').classList.toggle('single',MODE!=='local')}
+function layout(){document.getElementById('app').classList.toggle('single',MODE!=='local');fit()}
 function build(){for(const id of['p1','p2','pb'])document.getElementById(id).innerHTML='';
  for(let p=0;p<2;p++){const el=panelEl(p);if(!el)continue;el.style.setProperty('--c',COL[p]);el.innerHTML=`<div class="gold"><span class="g"></span><small></small></div><div class="tbs">`+
   PK[p].t.map(i=>`<button class="tb" data-p="${p}" data-t="${i}"><b>${T[i].e}</b><u>${T[i].n}</u><i>${T[i].cost}</i></button>`).join('')+`</div><div class="sbs">`+
@@ -1889,7 +1901,7 @@ function wxTick(dt){if(S.wxe===undefined)wxInit();if(!S.started||S.over)return;S
  if(k==='storm'){S.wxL=4;for(let l=0;l<2;l++){const L=S.en.filter(e=>!e.dead&&!e.under&&e.lane===l&&e.d>30);if(!L.length)continue;const e=L[Math.floor(Math.random()*L.length)];hurt(e,Math.min(180,e.mhp*.25+40),l);S.zap.push({a:[e.x+(Math.random()-.5)*80,-10],b:[e.x,e.y-10],l:.35,m:.35,c:'#fffbe0'});burst(e.x,e.y,'#fff7a0',14,140)}S.wfl=.3;sfx('boom')}
  else{S.wxL=6;let any=0;for(const e of S.en)if(!e.dead&&!e.boss){e.d=Math.max(0,e.d-35);any=1}if(any)fl(640,250,'🌪️ Windstoß!','#cfefff')}}
 function wxOver(){const k=S.wxe?WXE[S.wxe].k:'';if(S.wfl>0){S.wfl-=FDT;ctx.fillStyle=`rgba(255,255,235,${Math.max(0,S.wfl)*1.2})`;ctx.fillRect(0,0,W,H)}
- if(k==='fog'){ctx.save();ctx.fillStyle='rgba(205,212,224,.2)';ctx.fillRect(0,0,W,H);for(let i=0;i<7;i++){const x=((i*230+S.t*14)%(W+460))-230,y=110+(i*137)%580,r=230;const g=ctx.createRadialGradient(x,y,10,x,y,r);g.addColorStop(0,'rgba(225,230,238,.42)');g.addColorStop(1,'rgba(225,230,238,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.restore()}
+ if(k==='fog'){ctx.save();ctx.fillStyle=LOWFX?'rgba(205,212,224,.32)':'rgba(205,212,224,.2)';ctx.fillRect(0,0,W,H);for(let i=0;i<(LOWFX?0:7);i++){const x=((i*230+S.t*14)%(W+460))-230,y=110+(i*137)%580,r=230;const g=ctx.createRadialGradient(x,y,10,x,y,r);g.addColorStop(0,'rgba(225,230,238,.42)');g.addColorStop(1,'rgba(225,230,238,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.restore()}
  else if(k==='sun'){ctx.save();ctx.fillStyle='rgba(255,160,50,.09)';ctx.fillRect(0,0,W,H);const g=ctx.createRadialGradient(W-80,40,10,W-80,40,420);g.addColorStop(0,'rgba(255,230,140,.35)');g.addColorStop(1,'rgba(255,230,140,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}
  else if(k==='rain'||k==='storm'){ctx.fillStyle=k==='storm'?'rgba(15,20,45,.16)':'rgba(20,30,50,.1)';ctx.fillRect(0,0,W,H)}
  if(S.wxe&&S.started){const w=WXE[S.wxe],t=w.e+' '+w.n;ctx.save();ctx.font='20px "Lilita One",system-ui,sans-serif';ctx.textAlign='center';const tw=ctx.measureText(t).width+28;ctx.fillStyle='rgba(10,20,40,.55)';ctx.beginPath();ctx.roundRect(640-tw/2,H-40,tw,30,15);ctx.fill();ctx.fillStyle='#e8f4ff';ctx.fillText(t,640,H-18);ctx.restore()}}
@@ -2074,12 +2086,12 @@ function pauseOpen(){if(!S||!S.started||S.over)return;const on=MODE!=='online';i
  showOv('⏸ Pause',on?(canSave()?'Das Spiel ist angehalten. Mit 💾 Speichern kannst du später genau hier weiterspielen.':'Das Spiel ist angehalten.'):'Online läuft das Spiel weiter, auch wenn du hier bist.',btn)}
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'){if(PAUSE){PAUSE=0;ov(null)}else pauseOpen()}});
 function loop(n){const raw=(n-last)/1000,dt=Math.min(.05,raw);last=n;FDT=dt;{const sh=MODE==='online'&&NET&&!NET.watcher&&S.started&&!S.over?'flex':'none';if(chatEl.style.display!==sh){chatEl.style.display=sh;if(sh==='none'){chatEl.classList.remove('open');CHB=[]}}}{const pv=S.started&&!S.over&&!(NET&&NET.watcher)?'block':'none';if(pzEl.style.display!==pv)pzEl.style.display=pv;{const sv=pv==='block'&&MODE!=='online'?'block':'none';if(spdEl.style.display!==sv){spdEl.style.display=sv;spdEl.textContent=spdTxt()}}if(pv==='none')PAUSE=0}
- if(S.started&&!S.over&&!FPS.done&&SET.gfx==='auto'&&raw<.5){FPS.n++;FPS.sum+=raw;if(S.t>8&&FPS.n>30){FPS.done=1;if(FPS.sum/FPS.n>.028){LOWFX=1;toast('🐢 Dein Gerät ist etwas langsam – ich schalte ein paar Effekte aus, damit es nicht ruckelt.')}}}
+ if(S.started&&!S.over&&!LOWFX&&SET.gfx==='auto'&&raw<.5){FPS.n++;FPS.sum+=raw;if(FPS.n>=150){const slow=S.t>8&&FPS.sum/FPS.n>.028;FPS.n=0;FPS.sum=0;if(slow){FPS.done=1;LOWFX=1;toast('🐢 Dein Gerät ist etwas langsam – ich schalte ein paar Effekte aus, damit es nicht ruckelt.')}}}
  if(S.started&&!S.over&&PAUSE&&MODE!=='online'){}
  else if(S.started&&!S.over){if(isGuest())guestTick(dt);else{const sp=MODE!=='online'&&SET.speed>1?SET.speed:1;if(sp>1){update(dt*sp/2);if(!S.over)update(dt*sp/2)}else update(dt);if(MODE==='online'&&NET&&NET.live){NET.st-=dt;if(NET.st<=0){NET.st=1/15;sendSnap()}}}}
  else for(const p of S.pa)p.l-=dt;
  draw();requestAnimationFrame(loop)}
-function fit(){const a=document.getElementById('app'),w=window.innerWidth||document.documentElement.clientWidth,h=window.innerHeight||document.documentElement.clientHeight;if(!(w>0&&h>0))return;const sc=Math.min(w/1920,h/1080);a.style.transform='scale('+sc+') translate(-50%,-50%)'}
+function fit(){const a=document.getElementById('app'),w=window.innerWidth||document.documentElement.clientWidth,h=window.innerHeight||document.documentElement.clientHeight;if(!(w>0&&h>0))return;const wide=a.classList.contains('single')&&w/h>1.85;if(a.classList.contains('wide')!==wide)a.classList.toggle('wide',wide);const sc=Math.min(w/(wide?2340:1920),h/1080);a.style.transform='scale('+sc+') translate(-50%,-50%)'}
 if(window.addEventListener){window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,250)})}
 fit();setTimeout(fit,300);setTimeout(fit,1200);
 reset(false);showMenu('main');requestAnimationFrame(loop);
